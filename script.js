@@ -1,47 +1,70 @@
-import { readUsers, saveUser, checkLogin } from "./databaseConnection.js";
+import {
+    readUsers,
+    saveUser,
+    checkLogin,
+    updateUserPicture,
+    getUserAchievements
+} from "./databaseConnection.js";
 
-const RANKING = document.getElementById("ranking");
+const RANKING_SMALL = document.getElementById("ranking_small");
+const RANKING_BIG = document.getElementById("ranking_big");
 
 let users = await readUsers();
+let currentUser = null;
+let currentUserPicture = null;
 
-function buildRanking(users) {
-    const ARTICLES = document.querySelectorAll("article");
+function renderAchievementsInContainer(container, unlockedIds) {
+    if (!container) return;
 
+    const unlockedSet = new Set((unlockedIds || []).map(Number));
+
+    for (let id = 1; id <= 5; id++) {
+        const img = container.querySelector(`#ach_${id}`);
+        if (!img) continue;
+
+        img.src = unlockedSet.has(id)
+            ? `public/assets/achievements/ach_${id}.png`
+            : "public/assets/achievements/unknown.png";
+    }
+}
+
+function buildRanking(usersList, ranking) {
+    if (!ranking || !Array.isArray(usersList)) return;
+
+    const ARTICLES = ranking.querySelectorAll("article");
     ARTICLES.forEach(article => {
         article.remove();
     });
 
-    users.sort((a, b) => {
-        if (a.points < b.points) {
-            return 1;
-        }
-
-        if (a.points > b.points) {
-            return -1;
-        }
-
+    usersList.sort((a, b) => {
+        if (a.points < b.points) return 1;
+        if (a.points > b.points) return -1;
         return 0;
     });
 
     let i = 1;
 
-    users.forEach(user => {
+    usersList.forEach(user => {
         const ARTICLE = document.createElement('article');
 
         ARTICLE.classList.add('ranking_user');
-        ARTICLE.innerHTML = `<div class="position"><p>${i}</p></div><div class="picture"><img src="public/assets/profile_pictures/${user.picture}"></div><div class="pname"><p>${user.pname}</p></div><div class="points"><p>${user.points}</p></div>`
+        ARTICLE.innerHTML = `<div class="position"><p>${i}</p></div><div class="picture"><img src="public/assets/profile_pictures/${user.picture}"></div><div class="pname"><p>${user.pname}</p></div><div class="points"><p>${user.points}</p></div>`;
 
-        if (i == 1) {
+        if (i === 1) {
             ARTICLE.classList.add('first');
-        } else if (i == 2) {
+        } else if (i === 2) {
             ARTICLE.classList.add('second');
-        } else if (i == 3) {
+        } else if (i === 3) {
             ARTICLE.classList.add('third');
         }
 
-        RANKING.append(ARTICLE);
+        ranking.append(ARTICLE);
         i++;
     });
+
+    if (usersList.length > 0 && !currentUser) {
+        fillRankingUser(usersList[0]);
+    }
 }
 
 const errorMessages = {
@@ -52,18 +75,11 @@ const errorMessages = {
 };
 
 async function hashPassword(password) {
-    // Convierte el texto a bytes
     const encoder = new TextEncoder();
     const data = encoder.encode(password);
-
-    // Genera el hash SHA-256
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-
-    // Convierte los bytes a texto hexadecimal
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    return hashHex;
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function createAccount(username, pass) {
@@ -73,11 +89,16 @@ async function createAccount(username, pass) {
         MESSAGE.textContent = errorMessages.already_exists;
         MESSAGE.style.display = "block";
     } else {
-        let passHash = await hashPassword(pass);
-        await saveUser(username, passHash);
+        const passHash = await hashPassword(pass);
+        const saved = await saveUser(username, passHash);
+        if (!saved) return;
+
         users = await readUsers();
-        buildRanking(users);
+        buildRanking(users, RANKING_SMALL);
+        buildRanking(users, RANKING_BIG);
         MESSAGE.style.display = "none";
+
+        await callLogin();
     }
 }
 
@@ -86,8 +107,8 @@ function callCreateAccount() {
     const USER_INPUT = document.getElementById("inp_user");
     const PASS_INPUT = document.getElementById("inp_passwd");
 
-    let user = USER_INPUT.value;
-    let pass = PASS_INPUT.value;
+    const user = USER_INPUT.value;
+    const pass = PASS_INPUT.value;
 
     if (user.trim() === "" || pass.trim() === "") {
         MESSAGE.textContent = errorMessages.empty_inputs;
@@ -98,29 +119,13 @@ function callCreateAccount() {
     createAccount(user, pass);
 }
 
-async function hashPassword(password) {
-    // Convierte el texto a bytes
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-
-    // Genera el hash SHA-256
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-
-    // Convierte los bytes a texto hexadecimal
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    return hashHex;
-}
-
-
-const LOGIN_BUTTON = document.getElementById('btn_login');
 const SINGIN_BUTTON = document.getElementById('btn_signin');
 const LOGIN_BUTTON = document.getElementById('btn_login');
 
 SINGIN_BUTTON.addEventListener("click", callCreateAccount);
 
-buildRanking(users);
+buildRanking(users, RANKING_SMALL);
+buildRanking(users, RANKING_BIG);
 
 const menuPanels = {
     btn_inici: 'content',
@@ -130,7 +135,16 @@ const menuPanels = {
     btn_credits: 'credits'
 };
 
-function showPanel(buttonId) {
+async function showPanel(buttonId) {
+    if (buttonId === "btn_perfil") {
+        if (currentUser == null) {
+            return;
+        }
+    } else if (buttonId === "btn_inici") {
+        users = await readUsers();
+        buildRanking(users, RANKING_SMALL);
+    }
+
     for (const [btnId, panelId] of Object.entries(menuPanels)) {
         document.getElementById(btnId).classList.remove('active');
         document.getElementById(panelId).classList.remove('active');
@@ -139,6 +153,7 @@ function showPanel(buttonId) {
     document.getElementById(buttonId).classList.add('active');
     document.getElementById(menuPanels[buttonId]).classList.add('active');
 }
+
 for (const buttonId of Object.keys(menuPanels)) {
     document.getElementById(buttonId).addEventListener('click', () => {
         showPanel(buttonId);
@@ -148,28 +163,48 @@ for (const buttonId of Object.keys(menuPanels)) {
 function showLoginScreen(screenId) {
     document.querySelectorAll('#menu_login .screen').forEach(s => s.classList.remove('active'));
     document.getElementById(screenId).classList.add('active');
-};
+}
 
 document.getElementById("btn_logout").addEventListener("click", () => {
     currentUser = null;
+    currentUserPicture = null;
+    changeProfileState("lock");
     showLoginScreen("login_screen");
+    showPanel("btn_inici");
+
+    if (users.length > 0) {
+        fillRankingUser(users[0]);
+    }
 });
 
-let currentUser = null;
+function changeProfileState(state) {
+    const PROFILE_BUTTON = document.getElementById("btn_perfil");
 
-function fillUserData(user) {
+    if (state === 'unlock') {
+        PROFILE_BUTTON.classList.remove('locked');
+    } else if (state === 'lock') {
+        PROFILE_BUTTON.classList.add('locked');
+    }
+}
+
+async function fillUserData(user) {
+    if (!user) return;
+
     const RANK = users.findIndex(u => u.pname === user.pname) + 1;
 
-    document.getElementById("session_picture").src = user.picture;
+    document.getElementById("session_picture").src = `public/assets/profile_pictures/${user.picture}`;
     document.getElementById("session_name").textContent = user.pname;
     document.getElementById("session_points").textContent = `${user.points} pts`;
 
-    document.getElementById("profile_picture").src = user.picture;
+    document.getElementById("profile_picture").src = `public/assets/profile_pictures/${user.picture}`;
     document.getElementById("profile_name").textContent = user.pname;
     document.getElementById("profile_points").textContent = `${user.points} pts`;
 
+    currentUserPicture = user.picture.slice(0, -4);
+    markSelectedPicture(currentUserPicture);
+
     const PROFILE_RANK = document.getElementById("profile_rank");
-    PROFILE_RANK.textContent = `(Rank #${RANK})`;
+    PROFILE_RANK.textContent = `[#${RANK}]`;
 
     PROFILE_RANK.classList.remove("first", "second", "third");
     if (RANK === 1) {
@@ -179,6 +214,20 @@ function fillUserData(user) {
     } else if (RANK === 3) {
         PROFILE_RANK.classList.add("third");
     }
+
+    const unlockedIds = await getUserAchievements(user.iduser);
+    renderAchievementsInContainer(document.getElementById("profile_achievements"), unlockedIds);
+}
+
+async function fillRankingUser(user) {
+    if (!user) return;
+
+    document.getElementById("hl_pfp").src = `public/assets/profile_pictures/${user.picture}`;
+    document.getElementById("hl_playername").textContent = user.pname;
+    document.getElementById("hl_points").textContent = `${user.points} pts`;
+
+    const unlockedIds = await getUserAchievements(user.iduser);
+    renderAchievementsInContainer(document.getElementById("hl_achievements"), unlockedIds);
 }
 
 async function callLogin() {
@@ -189,14 +238,12 @@ async function callLogin() {
     const username = USER_INPUT.value;
     const pass = PASS_INPUT.value;
 
-    // 1. Comprueba campos vacíos
     if (username.trim() === "" || pass.trim() === "") {
         MESSAGE.textContent = errorMessages.empty_inputs;
         MESSAGE.style.display = "block";
         return;
     }
 
-    // 2. Comprueba que el usuario exista
     const user = users.find(u => u.pname === username);
     if (!user) {
         MESSAGE.textContent = errorMessages.unexistent_user;
@@ -204,8 +251,7 @@ async function callLogin() {
         return;
     }
 
-    // 3. Comprueba la contraseña (en supabase)
-    let passHash = await hashPassword(pass);
+    const passHash = await hashPassword(pass);
     const valid = await checkLogin(username, passHash);
     if (!valid) {
         MESSAGE.textContent = errorMessages.incorrect_password;
@@ -213,9 +259,10 @@ async function callLogin() {
         return;
     }
 
-    // 4. Actualiza toda la info a la del usuario que está iniciando sesión y muestra el miniperfil
     currentUser = user;
-    fillUserData(user);
+    changeProfileState("unlock");
+    await fillUserData(user);
+    await fillRankingUser(user);
     MESSAGE.style.display = "none";
     USER_INPUT.value = "";
     PASS_INPUT.value = "";
@@ -223,3 +270,103 @@ async function callLogin() {
 }
 
 LOGIN_BUTTON.addEventListener("click", callLogin);
+
+async function refreshRanking() {
+    users = await readUsers();
+    buildRanking(users, RANKING_SMALL);
+    buildRanking(users, RANKING_BIG);
+
+    if (currentUser) {
+        const updatedMe = users.find(u => u.pname === currentUser.pname);
+        if (updatedMe) currentUser = updatedMe;
+
+        await fillUserData(currentUser);
+        await fillRankingUser(currentUser);
+    } else if (users.length > 0) {
+        await fillRankingUser(users[0]);
+    }
+
+    console.log("Updated ranking");
+}
+
+setInterval(refreshRanking, 5 * 60 * 1000);
+
+const profilePicture = document.getElementById("profile_picture");
+const profileSettings = document.getElementById("profile_settings");
+const confirmSettings = document.getElementById("btn_change");
+const closeSettings = document.getElementById("btn_cancel");
+const allPictures = document.getElementById("profile_pictures");
+const rankingUsers = document.getElementById("ranking_big");
+
+let newCurrentUserPicture = null;
+
+function openProfileSettings() {
+    newCurrentUserPicture = currentUserPicture;
+    markSelectedPicture(currentUserPicture);
+    profileSettings.style.display = "flex";
+}
+
+function closeProfileSettings() {
+    newCurrentUserPicture = currentUserPicture;
+    markSelectedPicture(currentUserPicture);
+    profileSettings.style.display = "none";
+}
+
+async function saveProfileSettings() {
+    if (!currentUser || !newCurrentUserPicture) return;
+
+    if (newCurrentUserPicture === currentUserPicture) {
+        closeProfileSettings();
+        return;
+    }
+
+    const newPictureFile = `${newCurrentUserPicture}.png`;
+    const updated = await updateUserPicture(currentUser.pname, newPictureFile);
+
+    if (updated) {
+        currentUser.picture = newPictureFile;
+        currentUserPicture = newCurrentUserPicture;
+
+        await fillUserData(currentUser);
+        await fillRankingUser(currentUser);
+        profileSettings.style.display = "none";
+    }
+}
+
+allPictures.addEventListener('click', (event) => {
+    if (event.target.tagName === 'IMG') {
+        newCurrentUserPicture = event.target.id;
+        markSelectedPicture(newCurrentUserPicture);
+    }
+});
+
+profilePicture.addEventListener("click", openProfileSettings);
+closeSettings.addEventListener("click", closeProfileSettings);
+confirmSettings.addEventListener("click", saveProfileSettings);
+
+function markSelectedPicture(pictureId) {
+    document.querySelectorAll('#profile_pictures img').forEach(img => {
+        img.classList.remove('selected');
+    });
+
+    const selectedImg = document.getElementById(pictureId);
+    if (selectedImg) {
+        selectedImg.classList.add('selected');
+    }
+}
+
+document.getElementById("btn_ranking").addEventListener("click", () => {
+    refreshRanking();
+});
+
+rankingUsers.addEventListener('click', async (event) => {
+    const article = event.target.closest('article');
+    if (!article) return;
+
+    const pname = article.querySelector('.pname p')?.textContent.trim();
+    const user = users.find(u => u.pname === pname);
+
+    if (user) {
+        await fillRankingUser(user);
+    }
+});
