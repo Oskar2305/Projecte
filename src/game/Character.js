@@ -30,7 +30,6 @@ export class Character extends Phaser.Physics.Arcade.Sprite {
         const offsetY = this.height - hitHeight;
 
         this.body.setOffset(offsetX, offsetY);
-
     }
 
     update() {
