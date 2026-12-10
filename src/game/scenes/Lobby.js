@@ -3,6 +3,7 @@ import { LOBBY_ASSETS, ASSET_KEYS, CHARACTER_ASSETS } from '../assets.js';
 import CameraManager from '../managers/CameraManager.js';
 import { Character } from '../Character.js';
 import { ControlsManager } from '../managers/ControlsManager.js'
+import { NPC } from '../NPC.js';
 
 export class Lobby extends Phaser.Scene {
     constructor() {
@@ -28,6 +29,7 @@ export class Lobby extends Phaser.Scene {
             });
         });
 
+        this.createUIMision();
 
         this.obstacles = this.physics.add.staticGroup();
         this.depthObjects = [];
@@ -41,10 +43,6 @@ export class Lobby extends Phaser.Scene {
         const heightBackground = TILE_SIZE * mapaFilas;   // 32 * 20 = 640px
 
         this.cameraManager = new CameraManager(this);
-        //const texture = this.textures.get(ASSET_KEYS.BACKGROUND);
-        //const sourceImage = texture.getSourceImage();
-        //const widthBackground = sourceImage.width;
-        //const heightBackground = sourceImage.height;
 
         //Adaptar lienzo al tamaño de la imagen
         this.scale.resize(widthBackground, heightBackground);
@@ -59,8 +57,6 @@ export class Lobby extends Phaser.Scene {
                 height: heightBackground
             }
         });
-
-
 
         this.physics.world.setBounds(0, 0, widthBackground, heightBackground);
 
@@ -105,18 +101,83 @@ export class Lobby extends Phaser.Scene {
         this.physics.add.collider(this.player, this.obstacles);
 
         this.depthObjects.push(rockObstacle);
+
+        const npcBoscNormal = [
+            'Hola noi!',
+            'Ajudam a netejar el bosc.',
+            'Moltes gràcies!'
+        ];
+
+        const npcBoscOneTalk = [
+            'Ja has netejat el bosc?',
+            'Torna quan ho hagis netejat.',
+            'Moltes gràcies!'
+        ]
+
+        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, TILE_SIZE * 3, "Mision 1", "Aura farm in front of the horse.");
+        this.physics.add.collider(this.player, this.npc);
+        this.depthObjects.push(this.npc);
+
     }
+
     update() {
-        this.player.update();
+        if (this.npc.isChatting()) {
+            this.player.setVelocity(0, 0);
+        } else {
+            this.player.update();
+        }
+
+        this.npc.update(this.player);
         makeDepths(this.player, this.depthObjects);
     }
 
+    createUIMision() {
+        this.uiMision = this.add.container(10, 10);
+
+        this.uiMision.setScrollFactor(0);
+        this.uiMision.setDepth(999999);
+
+        const fondo = this.add.rectangle(0, 0, 200, 90, 0x000000, 0.75)
+            .setOrigin(0, 0)
+            .setStrokeStyle(2, 0xffd700);
+
+        this.textoTituloMision = this.add.text(10, 10, '', {
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#ffd700'
+        });
+
+        this.textoDescMision = this.add.text(10, 35, '', {
+            fontSize: '13px',
+            color: '#ffffff',
+            wordWrap: { width: 180 }
+        });
+
+        this.uiMision.add([fondo, this.textoTituloMision, this.textoDescMision]);
+        this.uiMision.setVisible(false);
+    }
+
+    showQuest(title, desc) {
+        this.textoTituloMision.setText(title);
+        this.textoDescMision.setText(desc);
+        this.uiMision.setVisible(true);
+
+        this.uiMision.setAlpha(0);
+        this.tweens.add({
+            targets: this.uiMision,
+            alpha: 1,
+            duration: 300
+        });
+    }
 }
 
 function makeDepths(player, objects) {
     objects.forEach(element => {
-        element.setDepth(element.y);
+        const depthY = element.body ? element.body.bottom : element.y;
+        element.setDepth(depthY);
     });
     player.setDepth(player.body.bottom);
 }
+
+
 
