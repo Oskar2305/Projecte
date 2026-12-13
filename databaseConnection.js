@@ -10,19 +10,24 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
 export async function readUsers() {
     const { data: accounts, error } = await supabase
         .from('Compte')
-        .select('fotoPerfil, nomCompte, punts')
+        .select('idCompte, fotoPerfil, nomCompte, punts');
 
     if (error) {
-        console.error('Error, no data found.')
-        return
+        console.error('Error, no data found.', error);
+        return [];
     }
 
     let users = [
-        { picture: "pfp.jpeg", pname: "WDG", points: 666 },
+        { iduser: null, picture: "pfp_5.png", pname: "WDG", points: 666 },
     ];
 
     accounts.forEach(account => {
-        let newUser = { picture: account.fotoPerfil, pname: account.nomCompte, points: account.punts };
+        let newUser = {
+            iduser: account.idCompte,
+            picture: account.fotoPerfil,
+            pname: account.nomCompte,
+            points: account.punts
+        };
         users.push(newUser);
     });
 
@@ -30,23 +35,25 @@ export async function readUsers() {
 }
 
 export async function saveUser(user, pass) {
-    const { data, error } = await supabase
+    let random = Math.floor(Math.random() * 5) + 1;
+
+    const { error } = await supabase
         .from('Compte')
         .insert([
             {
                 nomCompte: user,
                 password: pass,
                 punts: 0,
-                fotoPerfil: "pfp.jpeg"
+                fotoPerfil: `pfp_${random}.png`
             }
         ]);
 
     if (error) {
-        console.error('Error, unavailable username.');
-        return;
+        console.error('Error, unavailable username.', error);
+        return false;
     }
 
-    return;
+    return true;
 }
 
 export async function checkLogin(user, pass) {
@@ -58,9 +65,42 @@ export async function checkLogin(user, pass) {
         .maybeSingle();
 
     if (error) {
-        console.error('Error comprobando el login.');
+        console.error('Error comprovant el login.', error);
         return false;
     }
 
     return data !== null;
+}
+
+export async function updateUserPicture(username, newPicture) {
+    const { error } = await supabase
+        .from('Compte')
+        .update({ fotoPerfil: newPicture })
+        .eq('nomCompte', username);
+
+    if (error) {
+        console.error('Error actualitzant foto de perfil:', error);
+        return false;
+    }
+
+    return true;
+}
+
+export async function getUserAchievements(idCompte) {
+    console.log("Fetching achievements for idCompte:", idCompte);
+    if (idCompte == null) return [];
+
+    const { data, error } = await supabase
+        .from('CompteLogros')
+        .select('idLogros')
+        .eq('idCompte', idCompte);
+
+    console.log("CompteLogros result:", { data, error });
+
+    if (error) {
+        console.error('Error carregant els assoliments:', error);
+        return [];
+    }
+
+    return (data || []).map(row => Number(row.idLogros));
 }
