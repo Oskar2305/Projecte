@@ -15,7 +15,7 @@ export class WindowManager {
         };
 
         document.addEventListener('pointerdown', handler);
-
+        
         // Limpiamos el evento cuando la escena se detenga
         this.scene.events.once('shutdown', () => {
             document.removeEventListener('pointerdown', handler);
