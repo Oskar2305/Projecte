@@ -122,6 +122,28 @@ main {
                 font-size: 18px;
                 display: none;
             }
+
+            .screen:not(.active) {
+                display: none;
+            }
+
+            #session_screen {
+                #session_picture {
+                    width: 90px;
+                    height: 90px;
+                    border-radius: 50%;
+                    margin-bottom: 9px;
+                }
+
+                #session_name {
+                    font-size: 27px;
+                }
+
+                #session_points {
+                    font-size: 18px;
+                    margin-bottom: 13.5px;
+                }
+            }
         }
     }
 
@@ -179,14 +201,16 @@ main {
                     img {
                         width: 36px;
                         border-radius: 50%;
+                        border: 1px solid black;
                     }
 
                     .position {
                         grid-area: ps;
 
                         p {
-                            margin: 0;
+                            margin: 0px 0px 0px 0px;
                             font-size: 22.5px;
+                            align-self: center;
                         }
                     }
 
@@ -280,9 +304,14 @@ main {
                         height: 150px;
                         border-radius: 50%;
                         margin-right: 15px;
+                        cursor: pointer;
                     }
 
                     #profile_about {
+                        div {
+                            display: flex;
+                        }
+
                         #profile_name {
                             font-size: 70px;
                             color: white;
@@ -291,10 +320,13 @@ main {
 
                         #profile_points {
                             color: white;
+                            font-size: 50px;
+                            margin: 0px;
                         }
 
                         #profile_rank {
                             color: white;
+                            margin: 0px;
 
                             &.first {
                                 color: gold;
@@ -335,7 +367,7 @@ main {
                         padding: 10px;
                         border-radius: 50px;
                         justify-content: center;
-                        width: fit-content;
+                        width: 75%;
                     }
                 }
             }
