@@ -19,6 +19,8 @@ export class Lobby extends Phaser.Scene {
         CHARACTER_ASSETS.forEach((asset) => {
             this.load.image(asset.assetKey, asset.path);
         });
+        Character.preload(this);
+
     }
 
     create() {
@@ -34,18 +36,14 @@ export class Lobby extends Phaser.Scene {
         this.depthObjects = [];
         // Configurar la cámara
         const TILE_SIZE = 32;
-        const mapaColumnas = 20; // Cuántas casillas de ancho quieres que tenga tu mapa
-        const mapaFilas = 20;    // Cuántas casillas de alto quieres que tenga tu mapa
+        const mapaColumnas = 20; // Casillas de ancho tiene el mapa
+        const mapaFilas = 20;    // Casillas de alto tiene el mapa
 
         // Calculamos las dimensiones lógicas en base a los tiles
         const widthBackground = TILE_SIZE * mapaColumnas;  // 32 * 20 = 640px
         const heightBackground = TILE_SIZE * mapaFilas;   // 32 * 20 = 640px
 
         this.cameraManager = new CameraManager(this);
-        //const texture = this.textures.get(ASSET_KEYS.BACKGROUND);
-        //const sourceImage = texture.getSourceImage();
-        //const widthBackground = sourceImage.width;
-        //const heightBackground = sourceImage.height;
 
         //Adaptar lienzo al tamaño de la imagen
         this.scale.resize(widthBackground, heightBackground);
@@ -61,8 +59,6 @@ export class Lobby extends Phaser.Scene {
             }
         });
 
-
-
         this.physics.world.setBounds(0, 0, widthBackground, heightBackground);
 
         let fondoCesped = this.add.image(0, 0, ASSET_KEYS.BACKGROUND).setOrigin(0, 0);
@@ -73,11 +69,12 @@ export class Lobby extends Phaser.Scene {
             this,
             widthBackground / 2,
             heightBackground / 2,
-            ASSET_KEYS.CHARACTER,
             this.controlsManager,
             TILE_SIZE);
         //this.player.setDisplaySize(TILE_SIZE * 0.5, TILE_SIZE * 1);
         this.cameraManager.follow(this.player);
+
+
 
         //this.player.body.setSize(18, 16, false);
         //this.player.body.setOffset(7, 48);
@@ -93,8 +90,7 @@ export class Lobby extends Phaser.Scene {
         // 2. Sincronizamos el cuerpo estático con su nueva posición en pantalla
         rockObstacle.refreshBody();
 
-        // 3. ¡EL ARREGLO! Ahora modificamos directamente el 'body' en píxeles reales de pantalla
-        // (Ancho: 32px, Alto: 24px, y el tercer parámetro 'false' evita que Phaser lo recentre solo)
+        // (Ancho, Alto y el parámetro 'false' evita que Phaser lo recentre solo)
         rockObstacle.body.setSize(75, 40, false);
 
         // 4. Bajamos la caja de colisión a los pies de la roca

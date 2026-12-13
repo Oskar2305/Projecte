@@ -98,25 +98,8 @@ function callCreateAccount() {
     createAccount(user, pass);
 }
 
-async function hashPassword(password) {
-    // Convierte el texto a bytes
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-
-    // Genera el hash SHA-256
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-
-    // Convierte los bytes a texto hexadecimal
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    return hashHex;
-}
-
-
 const LOGIN_BUTTON = document.getElementById('btn_login');
 const SINGIN_BUTTON = document.getElementById('btn_signin');
-const LOGIN_BUTTON = document.getElementById('btn_login');
 
 SINGIN_BUTTON.addEventListener("click", callCreateAccount);
 
