@@ -29,7 +29,6 @@ export class Lobby extends Phaser.Scene {
             });
         });
 
-        this.createUIMision();
 
         this.obstacles = this.physics.add.staticGroup();
         this.depthObjects = [];
@@ -48,7 +47,7 @@ export class Lobby extends Phaser.Scene {
         this.scale.resize(widthBackground, heightBackground);
 
         this.cameraManager.setup({
-            zoom: 1,
+            zoom: 1.5,
             backgroundColor: '#87CEEB',
             bounds: {
                 x: 0,
@@ -118,6 +117,7 @@ export class Lobby extends Phaser.Scene {
         this.physics.add.collider(this.player, this.npc);
         this.depthObjects.push(this.npc);
 
+        this.scene.launch('UIScene');
     }
 
     update() {
@@ -131,44 +131,6 @@ export class Lobby extends Phaser.Scene {
         makeDepths(this.player, this.depthObjects);
     }
 
-    createUIMision() {
-        this.uiMision = this.add.container(10, 10);
-
-        this.uiMision.setScrollFactor(0);
-        this.uiMision.setDepth(999999);
-
-        const fondo = this.add.rectangle(0, 0, 200, 90, 0x000000, 0.75)
-            .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xffd700);
-
-        this.textoTituloMision = this.add.text(10, 10, '', {
-            fontSize: '15px',
-            fontStyle: 'bold',
-            color: '#ffd700'
-        });
-
-        this.textoDescMision = this.add.text(10, 35, '', {
-            fontSize: '13px',
-            color: '#ffffff',
-            wordWrap: { width: 180 }
-        });
-
-        this.uiMision.add([fondo, this.textoTituloMision, this.textoDescMision]);
-        this.uiMision.setVisible(false);
-    }
-
-    showQuest(title, desc) {
-        this.textoTituloMision.setText(title);
-        this.textoDescMision.setText(desc);
-        this.uiMision.setVisible(true);
-
-        this.uiMision.setAlpha(0);
-        this.tweens.add({
-            targets: this.uiMision,
-            alpha: 1,
-            duration: 300
-        });
-    }
 }
 
 function makeDepths(player, objects) {

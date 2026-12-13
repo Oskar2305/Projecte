@@ -31,42 +31,26 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
             Phaser.Input.Keyboard.KeyCodes.SPACE
         );
 
-        this.box = scene.add.rectangle(320, 560, 600, 110, 0x000000, 0.85)
-            .setScrollFactor(0)
+        // Exclamación en coordenadas del mundo (SIN setScrollFactor(0))
+        this.exclamation = scene.add.rectangle(x, y - 65, 20, 20, 0xffffff, 0.85)
             .setDepth(1000)
-            .setVisible(false)
-            .setName('dialogue');
-
-        this.dialogueText = scene.add.text(40, 520, '', {
-            fontSize: '18px',
-            color: '#ffffff',
-            wordWrap: { width: 560 }
-        })
-            .setScrollFactor(0)
-            .setDepth(1001)
             .setVisible(false);
 
-        this.exclamation = scene.add.rectangle(x, y - 50, 20, 20, 0xfffffff, 0.85)
-            .setScrollFactor(0)
-            .setDepth(1000)
-            .setVisible(false)
-            .setName('exclamation');
-
-        this.exclaText = scene.add.text(x, y - 50, '!', {
+        this.exclaText = scene.add.text(x, y - 65, '!', {
             fontSize: '18px',
             color: 'red',
+            fontStyle: 'bold'
         })
-            .setScrollFactor(0)
             .setDepth(1001)
             .setOrigin(0.5)
             .setVisible(false);
 
-        this.showHide = false;
+        this.chatting = false;
         this.hasTalked = false;
     }
 
     isChatting() {
-        return Boolean(this.box.visible && this.box.name === 'dialogue');
+        return this.chatting;
     }
 
     update(player) {
@@ -80,46 +64,44 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
             if (Phaser.Input.Keyboard.JustDown(this.actionKey)) {
                 this.advanceDialogue();
             }
-
         } else {
             this.hideExclamation();
         }
     }
 
     advanceDialogue() {
-        const first = !this.box.visible;
+        const first = !this.chatting;
         this.lineIndex = first ? 0 : this.lineIndex + 1;
         this.altIndex = first ? 0 : this.altIndex + 1;
 
-        if (this.lineIndex >= this.lines.length) {
-            this.box.setVisible(false);
-            this.dialogueText.setVisible(false);
-            if (this.scene.showQuest && !this.hasTalked) {
-                this.scene.showQuest(this.title, this.desc);
+        const currentLines = !this.hasTalked ? this.lines : this.alternativeLine;
+
+        if (this.lineIndex >= currentLines.length) {
+            this.chatting = false;
+            this.scene.events.emit('ui:hide-dialogue');
+
+            if (!this.hasTalked) {
+                this.scene.events.emit('ui:show-quest', {
+                    title: this.title,
+                    desc: this.desc
+                });
             }
             this.hasTalked = true;
-
-
             return;
         }
 
-        this.box.setVisible(true);
-        this.dialogueText.setVisible(true);
-        if (!this.hasTalked) {
-            this.dialogueText.setText(this.lines[this.lineIndex]);
-        } else {
-            this.dialogueText.setText(this.alternativeLine[this.altIndex]);
-        }
+        this.chatting = true;
+        this.scene.events.emit('ui:show-dialogue', currentLines[this.lineIndex]);
     }
 
     showExclamation() {
-        this.exclamation.setVisible(true)
-        this.exclaText.setVisible(true)
+        this.exclamation.setVisible(true);
+        this.exclaText.setVisible(true);
     }
 
     hideExclamation() {
-        this.exclamation.setVisible(false)
-        this.exclaText.setVisible(false)
+        this.exclamation.setVisible(false);
+        this.exclaText.setVisible(false);
     }
 }
 
