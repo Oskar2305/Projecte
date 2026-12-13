@@ -4,6 +4,7 @@ import CameraManager from '../managers/CameraManager.js';
 import { Character } from '../Character.js';
 import { ControlsManager } from '../managers/ControlsManager.js'
 import { NPC } from '../NPC.js';
+import { CleanableObstacle } from '../CleanableObstacles.js';
 
 export class Lobby extends Phaser.Scene {
     constructor() {
@@ -113,11 +114,55 @@ export class Lobby extends Phaser.Scene {
             'Moltes gràcies!'
         ]
 
-        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, TILE_SIZE * 3, "Mision 1", "Aura farm in front of the horse.");
+        const npcBoscCompletat = [
+            'Has deixat el bosc impecable!',
+            'Ets un crack, moltes gràcies!'
+        ];
+
+        this.obstaculosLimpios = 0;
+        this.totalObstaculos = 3;
+
+        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, npcBoscCompletat, TILE_SIZE * 3, "Missió 1", `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`);
         this.physics.add.collider(this.player, this.npc);
         this.depthObjects.push(this.npc);
 
         this.scene.launch('UIScene');
+
+        this.cleanables = [
+            new CleanableObstacle(this, 520, 200, ASSET_KEYS.ROCK),
+            new CleanableObstacle(this, 450, 220, ASSET_KEYS.ROCK),
+            new CleanableObstacle(this, 480, 150, ASSET_KEYS.ROCK)
+        ];
+
+        this.cleanables.forEach(obs => {
+            this.physics.add.collider(this.player, obs);
+            this.depthObjects.push(obs);
+        });
+
+
+
+        this.events.on('obstacle:destroyed', (obstacle) => {
+            this.depthObjects = this.depthObjects.filter(obj => obj !== obstacle);
+            this.obstaculosLimpios++;
+
+            if (this.obstaculosLimpios >= this.totalObstaculos) {
+                // 1. Avisamos al NPC de que la misión está lista
+                this.npc.completeQuest();
+
+                // 2. Actualizamos la UI a completada
+                this.events.emit('ui:update-quest', {
+                    title: "Missió 1",
+                    desc: "Torna a parlar amb el guardabosc.",
+                    completed: true
+                });
+            } else {
+                // Actualizamos el contador en la UI (ej. 1/3, 2/3)
+                this.events.emit('ui:update-quest', {
+                    desc: `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`
+                });
+            }
+        });
+
     }
 
     update() {
@@ -129,6 +174,11 @@ export class Lobby extends Phaser.Scene {
 
         this.npc.update(this.player);
         makeDepths(this.player, this.depthObjects);
+
+        this.cleanables.forEach(obs => {
+            if (obs && obs.active) obs.update(this.player);
+        });
+
     }
 
 }

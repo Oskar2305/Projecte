@@ -32,6 +32,38 @@ export class UIScene extends Phaser.Scene {
             lobbyScene.events.off('ui:hide-dialogue');
             lobbyScene.events.off('ui:show-quest');
         });
+
+        lobbyScene.events.on('ui:show-quest', ({ title, desc }) => {
+            this.showQuest(title, desc);
+        });
+
+        lobbyScene.events.on('ui:update-quest', ({ title, desc, completed }) => {
+            if (title) this.textoTituloMision.setText(title);
+            if (desc) this.textoDescMision.setText(desc);
+
+            if (completed) {
+                this.textoTituloMision.setColor('#00ff00');
+            }
+        });
+
+        lobbyScene.events.on('ui:hide-quest', () => {
+            this.tweens.add({
+                targets: this.uiMision,
+                alpha: 0,
+                duration: 300,
+                onComplete: () => {
+                    this.uiMision.setVisible(false);
+                }
+            });
+        });
+
+        this.events.on('shutdown', () => {
+            lobbyScene.events.off('ui:show-dialogue');
+            lobbyScene.events.off('ui:hide-dialogue');
+            lobbyScene.events.off('ui:show-quest');
+            lobbyScene.events.off('ui:update-quest');
+            lobbyScene.events.off('ui:hide-quest');
+        });
     }
 
     createUIDialogue() {

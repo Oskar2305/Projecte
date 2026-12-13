@@ -6,6 +6,7 @@ import { Preloader } from './scenes/Preloader';
 import { AUTO, Game, Scale } from 'phaser';
 import { Lobby } from './scenes/Lobby.js';
 import { PauseMenu } from './scenes/PauseMenu.js';
+import { UIScene } from './scenes/UIScene.js';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -35,7 +36,8 @@ const config = {
         MainMenu,
         MainGame,
         GameOver,
-        PauseMenu
+        PauseMenu,
+        UIScene
     ]
 };
 

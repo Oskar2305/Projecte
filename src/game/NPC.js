@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 
 export class NPC extends Phaser.Physics.Arcade.Sprite {
-    constructor(scene, x, y, texture, lines = [], alternativeLine = [], tileSize = 32, title, desc) {
+    constructor(scene, x, y, texture, lines = [], alternativeLine = [], completedLines = [], tileSize = 32, title, desc) {
         super(scene, x, y, texture);
 
         scene.add.existing(this);
@@ -23,6 +23,9 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
 
         this.alternativeLine = alternativeLine;
         this.altIndex = 0;
+
+        this.completedLines = completedLines;
+        this.questCompleted = false;
 
         this.title = title;
         this.desc = desc;
@@ -53,6 +56,10 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
         return this.chatting;
     }
 
+    completeQuest() {
+        this.questCompleted = true;
+    }
+
     update(player) {
         const near = Phaser.Math.Distance.Between(
             player.x, player.y,
@@ -72,23 +79,31 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
     advanceDialogue() {
         const first = !this.chatting;
         this.lineIndex = first ? 0 : this.lineIndex + 1;
-        this.altIndex = first ? 0 : this.altIndex + 1;
 
-        const currentLines = !this.hasTalked ? this.lines : this.alternativeLine;
+        let currentLines = this.lines;
+        if (this.questCompleted) {
+            currentLines = this.completedLines;
+        } else if (this.hasTalked) {
+            currentLines = this.alternativeLine;
+        }
 
         if (this.lineIndex >= currentLines.length) {
             this.chatting = false;
             this.scene.events.emit('ui:hide-dialogue');
 
-            if (!this.hasTalked) {
+            if (this.questCompleted) {
+                this.scene.events.emit('ui:hide-quest');
+            } else if (!this.hasTalked) {
                 this.scene.events.emit('ui:show-quest', {
                     title: this.title,
                     desc: this.desc
                 });
             }
+
             this.hasTalked = true;
             return;
         }
+
 
         this.chatting = true;
         this.scene.events.emit('ui:show-dialogue', currentLines[this.lineIndex]);
