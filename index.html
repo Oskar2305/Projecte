@@ -12,7 +12,7 @@
 
 <body>
     <header id="header">
-        <img class="logo" src="public/assets/placeholder.png">
+        <img class="logo" src="public/assets/web/placeholder.png">
         <p>HOPE QUEST</p>
     </header>
 
@@ -20,7 +20,7 @@
         <section id="menu">
             <div id="menu_options">
                 <input class="active" type="button" id="btn_inici" value="INICI">
-                <input type="button" id="btn_perfil" value="PERFIL">
+                <input class="locked" type="button" id="btn_perfil" value="PERFIL">
                 <input type="button" id="btn_ranking" value="RANKING">
                 <input type="button" id="btn_informacio" value="INFORMACIÓ">
                 <input type="button" id="btn_credits" value="CRÉDITS">
@@ -40,7 +40,7 @@
                 </div>
 
                 <div id="session_screen" class="screen">
-                    <img id="session_picture" src="public/assets/profile_pictures/pfp.jpeg">
+                    <img id="session_picture" src="public/assets/web/pfp.jpeg">
                     <p id="session_name">playerName</p>
                     <p id="session_points">000 pts</p>
 
@@ -55,7 +55,7 @@
                     <div id="game_container"></div>
                 </div>
 
-                <div id="ranking">
+                <div id="ranking_small">
                     <div id="ranking_info">
                         <p id="info_ranking">#</p>
                         <p id="info_username">Usuari</p>
@@ -67,13 +67,13 @@
             <div id="profile" class="panel">
                 <div id="profile_card">
                     <div id="profile_info">
-                        <img id="profile_picture" src="public/assets/profile_pictures/pfp.jpeg">
+                        <img id="profile_picture" src="public/assets/web/pfp.jpeg">
 
                         <div id="profile_about">
                             <p id="profile_name">playerName</p>
                             <div>
                                 <p id="profile_points">000 pts</p>
-                                <p id="profile_rank" class="first">(Rank #1)</p>
+                                <p id="profile_rank" class="first">[Rank #1]</p>
                             </div>
                         </div>
                     </div>
@@ -96,15 +96,180 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="profile_settings">
+                    <div id="profile_pictures">
+                        <img id="pfp_1" src="public/assets/profile_pictures/pfp_1.png">
+                        <img id="pfp_2" src="public/assets/profile_pictures/pfp_2.png">
+                        <img id="pfp_3" src="public/assets/profile_pictures/pfp_3.png">
+                        <img id="pfp_4" src="public/assets/profile_pictures/pfp_4.png">
+                        <img id="pfp_5" src="public/assets/profile_pictures/pfp_5.png">
+                    </div>
+
+                    <div id="profile_buttons">
+                        <input id="btn_change" type="button" value="Canviar imatge">
+                        <input id="btn_cancel" type="button" value="Cancel·lar">
+                    </div>
+                </div>
             </div>
 
             <div id="ranking_page" class="panel">
+                <div id="ranking_big">
+                    <div id="ranking_info">
+                        <p id="info_ranking">#</p>
+                        <p id="info_username">Usuari</p>
+                        <p id="info_points">Pts</p>
+                    </div>
+                </div>
+
+                <div id="highlighted_user">
+                    <div id="hl_info">
+                        <p id="hl_playername">playerName</p>
+                        <img id="hl_pfp" src="public/assets/profile_pictures/pfp_1.png">
+                        <p id="hl_points">000 pts</p>
+                    </div>
+
+                    <div id="hl_stats">
+                        <div id="hl_medals">
+                            <img id="medal_1" src="public/assets/medals/m1_locked.png">
+                            <img id="medal_2" src="public/assets/medals/m2_locked.png">
+                            <img id="medal_3" src="public/assets/medals/m3_locked.png">
+                        </div>
+
+                        <div id="hl_achievements">
+                            <img id="ach_1" src="public/assets/achievements/unknown.png">
+                            <img id="ach_2" src="public/assets/achievements/unknown.png">
+                            <img id="ach_3" src="public/assets/achievements/unknown.png">
+                            <img id="ach_4" src="public/assets/achievements/unknown.png">
+                            <img id="ach_5" src="public/assets/achievements/unknown.png">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div id="informacio" class="panel">
             </div>
 
             <div id="credits" class="panel">
+                <div id="team">
+                    <section id="programming">
+                        <h1>Programació</h1>
+
+                        <div>
+                            <article>
+                                <div class="card_inner">
+                                    <div class="card_front">
+                                        <p class="member_name">Òscar Rojas</p>
+                                        <img class="member_picture" src="">
+                                    </div>
+                                    <div class="card_back">
+                                        <p class="back_title">Tasques</p>
+                                        <ul>
+                                            <li>Sistema de moviment</li>
+                                            <li>Col·lisions</li>
+                                            <li>Sistema de càmara</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article>
+                                <div class="card_inner">
+                                    <div class="card_front">
+                                        <p class="member_name">Jordi Lora</p>
+                                        <img class="member_picture" src="">
+                                    </div>
+                                    <div class="card_back">
+                                        <p class="back_title">Tasques</p>
+                                        <ul>
+                                            <li>Base de Dades</li>
+                                            <li>Programació Web</li>
+                                            <li>Rànquing dinàmic</li>
+                                            <li>Registre d'usuaris</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article>
+                                <div class="card_inner">
+                                    <div class="card_front">
+                                        <p class="member_name">Kenai López</p>
+                                        <img class="member_picture" src="public/assets/web/team/corvex.gif">
+                                    </div>
+                                    <div class="card_back">
+                                        <p class="back_title">Tasques</p>
+                                        <ul>
+                                            <li>Disseny Web</li>
+                                            <li>Programació Web</li>
+                                            <li>Login</li>
+                                            <li>Gestió del perfil</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section id="help">
+                        <section id="art">
+                            <h1>Art</h1>
+
+                            <div>
+                                <article>
+                                    <div class="card_inner">
+                                        <div class="card_front">
+                                            <p class="member_name">???</p>
+                                            <img class="member_picture" src="">
+                                        </div>
+                                        <div class="card_back">
+                                            <p class="back_title">Tasques</p>
+                                            <ul>
+                                                <li>Disseny de personatges</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </article>
+
+                                <article>
+                                    <div class="card_inner">
+                                        <div class="card_front">
+                                            <p class="member_name">???</p>
+                                            <img class="member_picture" src="">
+                                        </div>
+                                        <div class="card_back">
+                                            <p class="back_title">Tasques</p>
+                                            <ul>
+                                                <li>Portada del joc</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </section>
+
+                        <section id="music">
+                            <h1>Música</h1>
+
+                            <div>
+                                <article>
+                                    <div class="card_inner">
+                                        <div class="card_front">
+                                            <p class="member_name">???</p>
+                                            <img class="member_picture" src="">
+                                        </div>
+                                        <div class="card_back">
+                                            <p class="back_title">Tasques</p>
+                                            <ul>
+                                                <li>Banda sonora</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </section>
+                    </section>
+                </div>
             </div>
 
             <footer id="footer">

@@ -71,11 +71,19 @@ main {
                 &:hover {
                     transition: all 0.2s ease;
                     background-color: #8CB9D5;
+                    cursor: pointer;
                 }
             }
 
             input[type="button"].active {
                 border-left: 7.2px solid #B87333;
+            }
+
+            input[type="button"].locked {
+                background-color: #7a7a7a;
+                color: #d1d1d1;
+                opacity: 0.5;
+                cursor: not-allowed;
             }
         }
 
@@ -114,6 +122,7 @@ main {
                 &:hover {
                     transition: all 0.1s ease;
                     background-color: #8CB9D5;
+                    cursor: pointer;
                 }
             }
 
@@ -181,11 +190,11 @@ main {
                 }
             }
 
-            #ranking {
+            #ranking_small {
                 grid-area: rn;
                 border: 0.9px solid black;
                 margin: 36px 22.5px 36px 0px;
-                background-color: rgb(218, 7, 106);
+                background-color: #336133;
                 height: 70vh;
                 overflow: scroll;
 
@@ -193,7 +202,7 @@ main {
                     display: grid;
                     grid-template-columns: repeat(12, 1fr);
                     align-items: center;
-                    background-color: sienna;
+                    background-color: rgb(26, 211, 100);
 
                     padding: 9px;
                     border-bottom: 0.9px solid black;
@@ -201,14 +210,16 @@ main {
                     img {
                         width: 36px;
                         border-radius: 50%;
+                        border: 1px solid black;
                     }
 
                     .position {
                         grid-area: ps;
 
                         p {
-                            margin: 0;
+                            margin: 0px 0px 0px 0px;
                             font-size: 22.5px;
+                            align-self: center;
                         }
                     }
 
@@ -285,7 +296,11 @@ main {
         }
 
         #profile {
-            padding: 20px 30px 0px 30px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 30px;
 
             #profile_card {
                 display: flex;
@@ -302,6 +317,7 @@ main {
                         height: 150px;
                         border-radius: 50%;
                         margin-right: 15px;
+                        cursor: pointer;
                     }
 
                     #profile_about {
@@ -323,7 +339,10 @@ main {
 
                         #profile_rank {
                             color: white;
-                            margin: 0px;
+                            font-size: 50px;
+                            margin: 0px 0px 0px 10px;
+                            align-self: center;
+                            justify-self: center;
 
                             &.first {
                                 color: gold;
@@ -363,10 +382,337 @@ main {
                         background-color: #4BB69B;
                         padding: 10px;
                         border-radius: 50px;
-                        justify-content: center;
-                        width: fit-content;
+                        justify-content: space-evenly;
+                        width: 75%;
                     }
                 }
+            }
+
+            #profile_settings {
+                display: none;
+                flex-direction: column;
+                padding: 20px;
+
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 10;
+                width: max-content;
+                max-width: 90%;
+
+                background: #429f88;
+                border: 2px solid black;
+
+                justify-content: center;
+                align-items: center;
+
+                img {
+                    width: 150px;
+                    border: 2px solid black;
+
+                    &:hover {
+                        cursor: pointer;
+                    }
+                }
+
+                .selected {
+                    border: 3px solid white;
+                }
+
+                input[type="button"] {
+                    padding: 9px;
+                    background-color: #74C6CB;
+                    border: 1px solid black;
+                    font-size: 18px;
+                    margin-bottom: 9px;
+                    width: 85%;
+
+                    &:hover {
+                        transition: all 0.1s ease;
+                        background-color: #8CB9D5;
+                        cursor: pointer;
+                    }
+                }
+
+                #profile_pictures {
+                    margin-bottom: 4vh;
+                }
+
+                #profile_buttons {
+                    display: flex;
+                    gap: 15px;
+
+                    input[type=button] {
+                        width: 50vh;
+                    }
+                }
+            }
+        }
+
+        #ranking_page {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: 1fr auto;
+            padding: 30px;
+            padding-bottom: 0px;
+            gap: 30px;
+
+            #ranking_big {
+                grid-area: rb;
+                border: 0.9px solid black;
+                background-color: #336133;
+                height: 75vh;
+                overflow: scroll;
+
+                .ranking_user {
+                    display: grid;
+                    grid-template-columns: repeat(12, 1fr);
+                    align-items: center;
+                    background-color: rgb(26, 211, 100);
+
+                    padding: 9px;
+                    border-bottom: 0.9px solid black;
+
+                    img {
+                        width: 60px;
+                        border-radius: 50%;
+                        border: 1px solid black;
+                    }
+
+                    .position {
+                        grid-area: ps;
+                        text-align: center;
+
+                        p {
+                            margin: 0px 0px 0px 0px;
+                            font-size: 30px;
+                            align-self: center;
+                        }
+                    }
+
+                    .picture {
+                        grid-area: pc;
+                    }
+
+                    .pname {
+                        grid-area: pn;
+
+                        p {
+                            margin: 0px 0px 0px 9px;
+                            font-size: 26px;
+                        }
+                    }
+
+                    .points {
+                        grid-area: pt;
+
+                        p {
+                            font-size: 26px;
+                            margin: 0px;
+                        }
+                    }
+
+                    &:hover {
+                        cursor: pointer;
+                    }
+
+                    grid-template-areas: "ps ps pc pn pn pn pn pn pn pn pt pt";
+                }
+
+                .ranking_user.first {
+                    background-color: gold;
+                }
+
+                .ranking_user.second {
+                    background-color: silver;
+                }
+
+                .ranking_user.third {
+                    background-color: #B87333;
+                }
+
+                #ranking_info {
+                    display: grid;
+                    grid-template-columns: repeat(12, 1fr);
+                    border-bottom: 0.9px solid black;
+                    background-color: chocolate;
+
+                    text-align: center;
+                    font-size: 26px;
+
+                    p {
+                        margin: 4.5px 0px 4.5px 0px;
+                    }
+
+                    #info_ranking {
+                        grid-area: ir;
+                    }
+
+                    #info_username {
+                        grid-area: iu;
+                    }
+
+                    #info_points {
+                        grid-area: ip;
+                    }
+
+                    grid-template-areas: "ir ir iu iu iu iu iu iu iu ip ip ip";
+
+                    position: sticky;
+                    top: 0;
+                }
+            }
+
+            #highlighted_user {
+                grid-area: hl;
+                background-color: #429f88;
+                padding: 15px;
+                border: 1px solid black;
+                height: fit-content;
+
+                img {
+                    width: 60px;
+                }
+
+                #hl_info {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    color: white;
+
+                    img {
+                        width: 120px;
+                        height: 120px;
+                        padding: 5px;
+                    }
+
+                    p {
+                        margin: 0px;
+                        font-size: 20px;
+                    }
+                }
+
+                #hl_stats {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: center;
+                    gap: 15px;
+                    width: 100%;
+                    margin-top: 10px;
+
+                    #hl_medals,
+                    #hl_achievements {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 5px;
+                        padding: 15px;
+                        background-color: #4BB69B;
+                        border-radius: 30px;
+                        justify-content: space-evenly;
+                    }
+
+                    #hl_achievements {
+                        img {
+                            border-radius: 50%;
+                        }
+                    }
+                }
+            }
+
+            grid-template-areas: "rb rb rb rb rb rb rb rb rb hl hl hl";
+        }
+
+        #credits {
+            padding: 0px 0px 0px 30px;
+            display: flex;
+
+            #programming>div,
+            #help section>div {
+                display: flex;
+                gap: 12px;
+
+                article {
+                    width: 188px;
+                    height: 224px;
+                    perspective: 750px;
+                    cursor: pointer;
+
+                    &:hover .card_inner {
+                        transform: rotateY(180deg);
+                    }
+
+                    .card_inner {
+                        position: relative;
+                        width: 100%;
+                        height: 100%;
+                        transition: transform 0.6s;
+                        transform-style: preserve-3d;
+                    }
+
+                    .card_front,
+                    .card_back {
+                        position: absolute;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
+                        box-sizing: border-box;
+                        padding: 12px;
+                        border: 1px solid black;
+                        box-shadow: inset 0 0 0 1px black;
+                        backface-visibility: hidden;
+                        -webkit-backface-visibility: hidden;
+                        display: flex;
+                        flex-direction: column;
+                    }
+
+                    .card_front {
+                        background-color: #74C6CB;
+                        text-align: center;
+                        align-items: center;
+
+                        .member_name {
+                            font-size: 15px;
+                            margin: 0px;
+                        }
+
+                        .member_picture {
+                            width: 224px;
+                            margin: -18px -16px 0px -36px;
+                        }
+                    }
+
+                    .card_back {
+                        background-color: #5bb2b8;
+                        transform: rotateY(180deg);
+                        text-align: left;
+
+                        .back_title {
+                            font-size: 14px;
+                            margin: 0px 0px 8px 0px;
+                            text-align: center;
+                            border-bottom: 1px solid black;
+                            padding-bottom: 3px;
+                        }
+
+                        ul {
+                            margin: 0px;
+                            padding-left: 14px;
+                            font-size: 11px;
+
+                            li {
+                                margin-bottom: 4px;
+                            }
+                        }
+                    }
+                }
+            }
+
+            #help {
+                display: flex;
+                gap: 10%;
+                margin-top: 3%;
             }
         }
 
