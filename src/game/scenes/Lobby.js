@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { LOBBY_ASSETS, ASSET_KEYS, CHARACTER_ASSETS } from '../assets.js';
+import { LOBBY_ASSETS, ASSET_KEYS, CHARACTER_ASSETS, LOBBY_SPRITES_ASSETS } from '../assets.js';
 import CameraManager from '../managers/CameraManager.js';
 import { Character } from '../Character.js';
 import { ControlsManager } from '../managers/ControlsManager.js';
@@ -20,6 +20,16 @@ export class Lobby extends Phaser.Scene {
 
         CHARACTER_ASSETS.forEach((asset) => {
             this.load.image(asset.assetKey, asset.path);
+        });
+
+        LOBBY_SPRITES_ASSETS.forEach((asset) => {
+            this.load.spritesheet(
+                asset.assetKey,
+                asset.path,
+                {
+                    frameWidth: 32,
+                    frameHeight: 32
+                });
         });
 
         Character.preload(this);
@@ -117,7 +127,6 @@ export class Lobby extends Phaser.Scene {
 
         this.depthObjects.push(rockObstacle);
 
-        // Diálogos del NPC
         const npcBoscNormal = [
             'Hola noi!',
             'Ajudam a netejar el bosc.',
@@ -128,42 +137,50 @@ export class Lobby extends Phaser.Scene {
             'Ja has netejat el bosc?',
             'Torna quan ho hagis netejat.',
             'Moltes gràcies!'
-        ];
+        ]
 
         const npcBoscCompletat = [
             'Has deixat el bosc impecable!',
             'Ets un crack, moltes gràcies!'
         ];
 
-        // Estado de la misión
+        const npcBlacksmithNormal = [
+            'Hola noi!',
+            'He perdut el meu martell, em pots ajudar?',
+            'Moltes gràcies!'
+        ];
+
+        const npcBlacksmithOneTalk = [
+            'Encara no ho has trobat?',
+            'Torna quan ho hagis trobat.',
+            'Vinga, estic esperant.'
+        ];
+
+        const npcBlacksmithCompletat = [
+            'Si! Aquest és el meu martell!',
+            'Moltes gràcies, noi.',
+            'Té, aquesta és la teva recompensa.',
+            '(Has obtingut un pic).'
+        ];
+
         this.obstaculosLimpios = 0;
         this.totalObstaculos = 3;
+        this.primeraMissioCompletada = false;
+        this.segonaMissioCompletada = false;
+        this.enMissio = false;
+        this.hammerFound = false;
 
-        // NPC
-        this.npc = new NPC(
-            this,
-            520,
-            300,
-            ASSET_KEYS.NPCSprite,
-            npcBoscNormal,
-            npcBoscOneTalk,
-            npcBoscCompletat,
-            TILE_SIZE * 3,
-            'Missió 1',
-            `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`
-        );
+        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, npcBoscCompletat, TILE_SIZE * 3, "Missió 1", `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`);
+        this.npcBS = new NPC(this, 520, 400, ASSET_KEYS.NPCSprite, npcBlacksmithNormal, npcBlacksmithOneTalk, npcBlacksmithCompletat, TILE_SIZE * 3, "Missió 2", 'Troba el martell.');
+        this.physics.add.collider(this.player, [this.npc, this.npcBS]);
+        this.depthObjects.push(this.npc, this.npcBS);
 
-        this.physics.add.collider(this.player, this.npc);
-        this.depthObjects.push(this.npc);
-
-        // Interfaz de usuario
         this.scene.launch('UIScene');
 
-        // Obstáculos limpiables
         this.cleanables = [
-            new CleanableObstacle(this, 520, 200, ASSET_KEYS.ROCK),
-            new CleanableObstacle(this, 450, 220, ASSET_KEYS.ROCK),
-            new CleanableObstacle(this, 480, 150, ASSET_KEYS.ROCK)
+            new CleanableObstacle(this, 520, 200, ASSET_KEYS.ROCK, this.npc),
+            new CleanableObstacle(this, 450, 220, ASSET_KEYS.ROCK, this.npc),
+            new CleanableObstacle(this, 480, 150, ASSET_KEYS.ROCK, this.npc)
         ];
 
         this.cleanables.forEach(obs => {
@@ -171,50 +188,70 @@ export class Lobby extends Phaser.Scene {
             this.depthObjects.push(obs);
         });
 
-        // Evento de destrucción de obstáculos
+        this.hammer = new CleanableObstacle(this, 520, 500, ASSET_KEYS.ROCK, this.npcBS).setName('hammer');
+        this.physics.add.collider(this.player, this.hammer);
+        this.depthObjects.push(this.hammer);
+
         this.events.on('obstacle:destroyed', (obstacle) => {
-            this.depthObjects = this.depthObjects.filter(
-                obj => obj !== obstacle
-            );
 
-            this.obstaculosLimpios++;
+            if (!this.primeraMissioCompletada) {
+                this.depthObjects = this.depthObjects.filter(obj => obj !== obstacle);
+                if (obstacle.name !== "hammer") {
+                    this.obstaculosLimpios++;
+                }
 
-            if (this.obstaculosLimpios >= this.totalObstaculos) {
-                this.npc.completeQuest();
+                if (this.obstaculosLimpios >= this.totalObstaculos) {
+                    // 1. Avisamos al NPC de que la misión está lista
+                    this.npc.completeQuest();
+
+                    // 2. Actualizamos la UI a completada
+                    this.events.emit('ui:update-quest', {
+                        title: "Missió 1",
+                        desc: "Torna a parlar amb el guardabosc.",
+                        completed: true
+                    });
+                    this.primeraMissioCompletada = true;
+                } else {
+                    // Actualizamos el contador en la UI (ej. 1/3, 2/3)
+                    this.events.emit('ui:update-quest', {
+                        desc: `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`
+                    });
+                }
+            }
+
+            if (obstacle.name === 'hammer') {
+                this.hammerFound = true;
+            }
+
+            if (this.hammerFound) {
+                this.npcBS.completeQuest();
 
                 this.events.emit('ui:update-quest', {
-                    title: 'Missió 1',
-                    desc: 'Torna a parlar amb el guardabosc.',
+                    title: "Missió 2",
+                    desc: "Torna a parlar amb el ferrer legendari.",
                     completed: true
                 });
-            } else {
-                this.events.emit('ui:update-quest', {
-                    desc: `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`
-                });
+                this.hammerFound = null;
             }
         });
     }
 
     update() {
-        // Movimiento del jugador
-        if (this.npc.isChatting()) {
+        if (this.npc.isChatting() || this.npcBS.isChatting()) {
             this.player.setVelocity(0, 0);
         } else {
             this.player.update();
         }
 
-        // Actualización del NPC
         this.npc.update(this.player);
-
-        // Ordenación de profundidad
+        this.npcBS.update(this.player)
         makeDepths(this.player, this.depthObjects);
 
-        // Actualización de obstáculos limpiables
         this.cleanables.forEach(obs => {
-            if (obs && obs.active) {
-                obs.update(this.player);
-            }
+            if (obs && obs.active) obs.update(this.player);
         });
+
+        if (this.hammer && this.hammer.active) this.hammer.update(this.player);
     }
 
     openPauseMenu() {

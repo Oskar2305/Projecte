@@ -3,7 +3,8 @@ export const ASSET_KEYS = {
     CHARACTER: 'CHARACTER_KEY',
     BTN_FLECHA: 'BTN_FLECHA_KEY',
     ROCK: 'ROCK_OBSTACLE_PLACEHOLDER',
-    NPCSprite: 'NPC_SPRITE'
+    NPCSprite: 'NPC_SPRITE',
+    NPCJuan: 'NPC_JUAN'
 };
 
 export const LOBBY_ASSETS = [
@@ -16,14 +17,21 @@ export const LOBBY_ASSETS = [
         path: '/assets/RockPlaceholder.png',
     },
     {
-        assetKey: ASSET_KEYS.NPCSprite,
+        assetKey: ASSET_KEYS.NPCJuan,
         path: '/assets/juan.png',
     }
 ];
+
+export const LOBBY_SPRITES_ASSETS = [
+    {
+        assetKey: ASSET_KEYS.NPCSprite,
+        path: '/assets/Idle_Working_Blacksmith.png'
+    }
+]
 
 export const CHARACTER_ASSETS = [
     {
         assetKey: ASSET_KEYS.CHARACTER,
         path: '/assets/KrisPlaceholder.webp',
     },
-]
+];

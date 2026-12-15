@@ -2,14 +2,15 @@ import * as Phaser from 'phaser';
 import { NPC } from './NPC.js';
 
 export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
-    constructor(scene, x, y, texture, tileSize = 32) {
+    constructor(scene, x, y, texture, requiredNPC = null, tileSize = 32) {
         super(scene, x, y, texture);
+        this.requiredNPC = requiredNPC;
 
         scene.add.existing(this);
         scene.physics.add.existing(this);
 
         this.body.setImmovable(true);
-        this.interactionRadius = 20;
+        this.interactionRadius = 50;
 
         const scale = tileSize / this.width;
         this.setScale(scale);
@@ -28,7 +29,7 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
 
     update(player) {
         if (!this.active || this.isDestroyed) return;
-        if (!this.scene.npc || !this.scene.npc.hasTalked) return;
+        if (this.requiredNpc && !this.requiredNpc.hasTalked) return;
         const near = Phaser.Math.Distance.Between(
             player.x, player.y,
             this.x, this.y

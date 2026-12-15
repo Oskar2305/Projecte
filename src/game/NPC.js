@@ -10,7 +10,7 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
         this.body.setImmovable(true);
 
         const scale = tileSize / this.width;
-        this.setScale(scale);
+        this.setScale(scale * 0.5);
 
         const hitWidth = this.width * 1;
         const hitHeight = this.height * 0.25;
@@ -26,6 +26,11 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
 
         this.completedLines = completedLines;
         this.questCompleted = false;
+
+        this.ongoingMissionLines = [
+            'Ja tens una missió activa.',
+            'Acaba primer abans de demanar-me un altre.'
+        ];
 
         this.title = title;
         this.desc = desc;
@@ -50,6 +55,17 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
 
         this.chatting = false;
         this.hasTalked = false;
+
+        if (!this.scene.anims.exists('NPCSprite')) {
+            this.scene.anims.create({
+                key: 'NPCSprite',
+                frames: this.scene.anims.generateFrameNumbers(texture),
+                frameRate: 8,
+                repeat: -1
+            });
+        }
+
+        this.anims.play('NPCSprite');
     }
 
     isChatting() {
@@ -85,6 +101,8 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
             currentLines = this.completedLines;
         } else if (this.hasTalked) {
             currentLines = this.alternativeLine;
+        } else if (this.scene.enMissio) {
+            currentLines = this.ongoingMissionLines;
         }
 
         if (this.lineIndex >= currentLines.length) {
@@ -93,14 +111,16 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
 
             if (this.questCompleted) {
                 this.scene.events.emit('ui:hide-quest');
-            } else if (!this.hasTalked) {
+                this.scene.enMissio = false;
+            } else if (!this.hasTalked && !this.scene.enMissio) {
                 this.scene.events.emit('ui:show-quest', {
                     title: this.title,
                     desc: this.desc
                 });
+                this.scene.enMissio = true;
+                this.hasTalked = true;
             }
 
-            this.hasTalked = true;
             return;
         }
 
