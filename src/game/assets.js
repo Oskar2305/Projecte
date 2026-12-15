@@ -4,13 +4,16 @@ export const ASSET_KEYS = {
     BTN_FLECHA: 'BTN_FLECHA_KEY',
     ROCK: 'ROCK_OBSTACLE_PLACEHOLDER',
     NPCSprite: 'NPC_SPRITE',
-    NPCJuan: 'NPC_JUAN'
+    NPCJuan: 'NPC_JUAN',
+    TRASH1: 'TRASH_SPRITE_1',
+    TRASH2: 'TRASH_SPRITE_2',
+    TRASH3: 'TRASH_SPRITE_3'
 };
 
 export const LOBBY_ASSETS = [
     {
         assetKey: ASSET_KEYS.BACKGROUND,
-        path: '/assets/Cesped.jpeg',
+        path: '/assets/mapa.png',
     },
     {
         assetKey: ASSET_KEYS.ROCK,
@@ -19,6 +22,18 @@ export const LOBBY_ASSETS = [
     {
         assetKey: ASSET_KEYS.NPCJuan,
         path: '/assets/juan.png',
+    },
+    {
+        assetKey: ASSET_KEYS.TRASH1,
+        path: '/assets/trash1.png'
+    },
+    {
+        assetKey: ASSET_KEYS.TRASH2,
+        path: '/assets/trash2.png'
+    },
+    {
+        assetKey: ASSET_KEYS.TRASH3,
+        path: '/assets/trash3.png'
     }
 ];
 

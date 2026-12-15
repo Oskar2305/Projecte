@@ -159,8 +159,7 @@ export class Lobby extends Phaser.Scene {
         const npcBlacksmithCompletat = [
             'Si! Aquest és el meu martell!',
             'Moltes gràcies, noi.',
-            'Té, aquesta és la teva recompensa.',
-            '(Has obtingut un pic).'
+            'Té, aquesta és la teva recompensa.'
         ];
 
         this.obstaculosLimpios = 0;
@@ -178,9 +177,9 @@ export class Lobby extends Phaser.Scene {
         this.scene.launch('UIScene');
 
         this.cleanables = [
-            new CleanableObstacle(this, 520, 200, ASSET_KEYS.ROCK, this.npc),
-            new CleanableObstacle(this, 450, 220, ASSET_KEYS.ROCK, this.npc),
-            new CleanableObstacle(this, 480, 150, ASSET_KEYS.ROCK, this.npc)
+            new CleanableObstacle(this, 400, 137, ASSET_KEYS.TRASH1, this.npc),
+            new CleanableObstacle(this, 615, 297, ASSET_KEYS.TRASH2, this.npc),
+            new CleanableObstacle(this, 571, 119, ASSET_KEYS.TRASH3, this.npc)
         ];
 
         this.cleanables.forEach(obs => {
