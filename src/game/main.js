@@ -41,10 +41,9 @@ const config = {
     ]
 };
 
-const StartGame = (divParent) => {
-
-    return new Game({ ...config, divParent });
-
+const StartGame = (parent) => {
+    return new Game({ ...config, parent });
 }
+
 
 export default StartGame;
