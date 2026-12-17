@@ -12,25 +12,26 @@ export class UIScene extends Phaser.Scene {
         // Escuchamos los eventos que vengan desde la escena Lobby
         const lobbyScene = this.scene.get('Lobby');
 
-        lobbyScene.events.on('ui:show-dialogue', (text) => {
+        lobbyScene.events.on('ui:show-dialogue', ({ text, portrait }) => {
             this.box.setVisible(true);
             this.dialogueText.setText(text).setVisible(true);
+            this.dialogueArrow.setVisible(true);
+
+            // Cambiar el retrato según el NPC que habla
+            if (portrait && this.textures.exists(portrait)) {
+                this.dialoguePortrait.setTexture(portrait);
+                this.dialoguePortrait.setVisible(true);
+                this.dialoguePortrait.setDisplaySize(100, 100);
+            } else {
+                this.dialoguePortrait.setVisible(false);
+            }
         });
 
         lobbyScene.events.on('ui:hide-dialogue', () => {
             this.box.setVisible(false);
             this.dialogueText.setVisible(false);
-        });
-
-        lobbyScene.events.on('ui:show-quest', ({ title, desc }) => {
-            this.showQuest(title, desc);
-        });
-
-        // Limpieza por si la escena se reinicia
-        this.events.on('shutdown', () => {
-            lobbyScene.events.off('ui:show-dialogue');
-            lobbyScene.events.off('ui:hide-dialogue');
-            lobbyScene.events.off('ui:show-quest');
+            this.dialoguePortrait.setVisible(false);
+            this.dialogueArrow.setVisible(false);
         });
 
         lobbyScene.events.on('ui:show-quest', ({ title, desc }) => {
@@ -57,7 +58,8 @@ export class UIScene extends Phaser.Scene {
             });
         });
 
-        this.events.on('shutdown', () => {
+        // Limpieza de eventos cuando se cierra la escena
+        this.events.once('shutdown', () => {
             lobbyScene.events.off('ui:show-dialogue');
             lobbyScene.events.off('ui:hide-dialogue');
             lobbyScene.events.off('ui:show-quest');
@@ -67,15 +69,37 @@ export class UIScene extends Phaser.Scene {
     }
 
     createUIDialogue() {
-        this.box = this.add.rectangle(320, 560, 600, 110, 0x000000, 0.85)
+        // Fondo de la caja de diálogo
+        this.box = this.add.rectangle(
+            320, 560, 600, 140, 0x100d12, 0.92
+        )
+            .setStrokeStyle(2, 0x51434d)
             .setDepth(1000)
             .setVisible(false);
 
-        this.dialogueText = this.add.text(40, 520, '', {
+        // Retrato del personaje
+        this.dialoguePortrait = this.add.image(
+            85, 560, '__DEFAULT'
+        )
+            .setDisplaySize(110, 110)
+            .setDepth(1001)
+            .setVisible(false);
+
+        // Texto del diálogo
+        this.dialogueText = this.add.text(160, 510, '', {
             fontSize: '18px',
             color: '#ffffff',
-            wordWrap: { width: 560 }
+            wordWrap: { width: 420 }
         })
+            .setDepth(1001)
+            .setVisible(false);
+
+        // Indicador para continuar
+        this.dialogueArrow = this.add.text(590, 610, '▼', {
+            fontSize: '16px',
+            color: '#ffffff'
+        })
+            .setOrigin(0.5)
             .setDepth(1001)
             .setVisible(false);
     }
@@ -100,7 +124,12 @@ export class UIScene extends Phaser.Scene {
             wordWrap: { width: 180 }
         });
 
-        this.uiMision.add([fondo, this.textoTituloMision, this.textoDescMision]);
+        this.uiMision.add([
+            fondo,
+            this.textoTituloMision,
+            this.textoDescMision
+        ]);
+
         this.uiMision.setVisible(false);
     }
 

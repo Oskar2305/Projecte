@@ -18,7 +18,7 @@ export async function readUsers() {
     }
 
     let users = [
-        { iduser: null, picture: "pfp_5.png", pname: "WDG", points: 666 },
+        { iduser: null, picture: "wdg.png", pname: "WDG", points: 666 },
     ];
 
     accounts.forEach(account => {

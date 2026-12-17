@@ -38,15 +38,15 @@ export class Character extends Phaser.Physics.Arcade.Sprite {
         scene.physics.add.existing(this);
 
         this.setCollideWorldBounds(true);
-        this.speed = 100;
+        this.speed = 65;
 
         this.controlsManager = ControlsManager;
 
         // Escalado automático
         const scale = tileSize / this.width;
-        this.setScale(scale * 0.5);
+        this.setScale(scale * 0.4);
         // Hitbox automática
-        this.setCustomHitbox(1.2, 1, 1.9, 3);
+        this.setCustomHitbox(1.2, 1, 1.8, 3);
 
         const keysSprites = [
             'walk-down',

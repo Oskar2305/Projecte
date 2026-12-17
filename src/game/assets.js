@@ -7,7 +7,12 @@ export const ASSET_KEYS = {
     NPCJuan: 'NPC_JUAN',
     TRASH1: 'TRASH_SPRITE_1',
     TRASH2: 'TRASH_SPRITE_2',
-    TRASH3: 'TRASH_SPRITE_3'
+    TRASH3: 'TRASH_SPRITE_3',
+    NPC_PORTRAIT_BOSC: 'NPC_PORTRAIT_BOSC',
+    NPC_PORTRAIT_JUAN: 'NPC_PORTRAIT_JUAN',
+    JUANSPRITE: 'JUANSPRITE',
+    NPC_PORTRAIT_BS: 'NPC_PORTRAIT_BS',
+    HAMMERQUEST: 'HAMMER_QUEST'
 };
 
 export const LOBBY_ASSETS = [
@@ -34,6 +39,10 @@ export const LOBBY_ASSETS = [
     {
         assetKey: ASSET_KEYS.TRASH3,
         path: '/assets/trash3.png'
+    },
+    {
+        assetKey: ASSET_KEYS.HAMMERQUEST,
+        path: '/assets/hammerQuest.png'
     }
 ];
 
@@ -41,7 +50,11 @@ export const LOBBY_SPRITES_ASSETS = [
     {
         assetKey: ASSET_KEYS.NPCSprite,
         path: '/assets/Idle_Working_Blacksmith.png'
-    }
+    },
+    {
+        assetKey: ASSET_KEYS.JUANSPRITE,
+        path: '/assets/juan.png'
+    },
 ]
 
 export const CHARACTER_ASSETS = [
@@ -49,4 +62,20 @@ export const CHARACTER_ASSETS = [
         assetKey: ASSET_KEYS.CHARACTER,
         path: '/assets/KrisPlaceholder.webp',
     },
+];
+
+// Retratos de los NPC
+export const NPC_PORTRAIT_ASSETS = [
+    {
+        assetKey: ASSET_KEYS.NPC_PORTRAIT_BOSC,
+        path: '/assets/portraits/guardabosque.png'
+    },
+    {
+        assetKey: ASSET_KEYS.NPC_PORTRAIT_JUAN,
+        path: '/assets/portraits/juan.png'
+    },
+    {
+        assetKey: ASSET_KEYS.NPC_PORTRAIT_BS,
+        path: '/assets/portraits/blacksmith.png'
+    }
 ];

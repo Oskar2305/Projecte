@@ -584,7 +584,12 @@ main {
                     img {
                         width: 120px;
                         height: 120px;
+<<<<<<< HEAD
                         padding: 5px;
+=======
+                        border: 2px solid white;
+                        margin: 10px 0px 10px 0px
+>>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                     }
 
                     p {
@@ -634,8 +639,13 @@ main {
                 gap: 12px;
 
                 article {
+<<<<<<< HEAD
                     width: 188px;
                     height: 224px;
+=======
+                    width: 350px;
+                    height: 335px;
+>>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                     perspective: 750px;
                     cursor: pointer;
 
@@ -678,8 +688,13 @@ main {
                         }
 
                         .member_picture {
+<<<<<<< HEAD
                             width: 224px;
                             margin: -18px -16px 0px -36px;
+=======
+                            width: 100%;
+                            margin: -10px -16px 0px -36px;
+>>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                         }
                     }
 
@@ -731,4 +746,581 @@ main {
     }
 
     grid-template-areas: "mn mn cn cn cn cn cn cn cn cn cn cn";
+}
+
+#ranking_small,
+#ranking_big {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer */
+}
+
+#ranking_small::-webkit-scrollbar,
+#ranking_big::-webkit-scrollbar {
+    display: none; /* Chrome, Edge y Safari */
+}
+
+
+/* =========================================
+    HOPE QUEST - RESPONSIVE COMPLETO
+    Mantiene el diseño y la identidad original
+========================================= */
+
+/* Ajustes generales */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* La web ocupa toda la altura disponible */
+main {
+    flex: 1;
+    min-height: 0;
+}
+
+#container {
+    min-height: 100%;
+}
+
+@media screen and (max-width: 1100px) {
+
+    header p {
+        font-size: 36px;
+    }
+
+    main {
+        grid-template-columns: 180px minmax(0, 1fr);
+        grid-template-areas: "mn cn";
+    }
+
+    main #menu #menu_options input[type="button"] {
+        font-size: 23px;
+    }
+
+    main #container {
+        min-width: 0;
+    }
+
+    main #container #content {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-areas:
+            "ap ap ap ap ap ap ap ap ap ap ap ap"
+            "rn rn rn rn rn rn rn rn rn rn rn rn";
+    }
+
+    main #container #content #app {
+        min-width: 0;
+        padding: 20px 0;
+    }
+
+    main #container #content #ranking_small {
+        height: 250px;
+        margin: 15px 20px;
+    }
+
+    main #container #profile {
+        padding: 15px;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_name {
+        font-size: 45px;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_points,
+    main #container #profile #profile_card #profile_info #profile_about #profile_rank {
+        font-size: 30px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals img,
+    main #container #profile #profile_card #profile_stats #profile_achievements img {
+        width: 70px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals,
+    main #container #profile #profile_card #profile_stats #profile_achievements {
+        width: 100%;
+        gap: 15px;
+    }
+
+    main #container #ranking_page {
+        padding: 15px;
+        gap: 15px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-areas:
+            "rb rb rb rb rb rb rb rb rb rb rb rb"
+            "hl hl hl hl hl hl hl hl hl hl hl hl";
+    }
+
+    main #container #ranking_page #ranking_big {
+        height: 450px;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_stats {
+        flex-direction: row;
+    }
+
+    main #container #credits {
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+
+    main #container #credits #help {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+}
+
+@media screen and (max-width: 768px) {
+
+    /* Estructura general */
+    main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+    main #menu {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    /* Menú horizontal */
+    main #menu #menu_options {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    main #menu #menu_options input[type="button"] {
+        font-size: clamp(11px, 2.5vw, 18px);
+        padding: 12px 3px;
+        border-bottom: 2px solid #74C6CB;
+    }
+
+    main #menu #menu_options input[type="button"].active {
+        border-left: none;
+        border-bottom: 5px solid #B87333;
+    }
+
+    /* Login */
+    main #menu #menu_login {
+        padding: 12px;
+    }
+
+    main #menu #menu_login p {
+        font-size: 17px;
+    }
+
+    main #menu #menu_login input[type="text"],
+    main #menu #menu_login input[type="password"] {
+        max-width: 350px;
+    }
+
+    main #menu #menu_login input[type="button"] {
+        max-width: 200px;
+    }
+
+    main #menu #menu_login #session_screen #session_picture {
+        width: 65px;
+        height: 65px;
+    }
+
+    /* Contenedor principal */
+    main #container {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    main #container #content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    main #container #content #app {
+        width: 100%;
+        min-height: 350px;
+        padding: 20px 0;
+    }
+
+    main #container #content #app #game_container {
+        width: 95%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    main #container #content #app #game_container canvas {
+        max-width: 100%;
+        height: auto;
+    }
+
+    main #container #content #ranking_small {
+        height: 220px;
+        margin: 10px;
+    }
+
+    /* Perfil */
+    main #container #profile {
+        padding: 15px;
+    }
+
+    main #container #profile #profile_card {
+        padding: 15px;
+    }
+
+    main #container #profile #profile_info {
+        align-items: center;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_picture {
+        width: 100px;
+        height: 100px;
+        margin-right: 12px;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_name {
+        font-size: clamp(22px, 5vw, 40px);
+        overflow-wrap: anywhere;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about div {
+        flex-wrap: wrap;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_points,
+    main #container #profile #profile_card #profile_info #profile_about #profile_rank {
+        font-size: clamp(17px, 3.5vw, 26px);
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals,
+    main #container #profile #profile_card #profile_stats #profile_achievements {
+        width: 100%;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 25px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals img,
+    main #container #profile #profile_card #profile_stats #profile_achievements img {
+        width: clamp(35px, 12vw, 65px);
+    }
+
+    main #container #profile #profile_settings {
+        width: 95%;
+    }
+
+    main #container #profile #profile_settings #profile_pictures {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    main #container #profile #profile_settings img {
+        width: clamp(55px, 15vw, 100px);
+    }
+
+    main #container #profile #profile_settings #profile_buttons {
+        width: 100%;
+        gap: 10px;
+    }
+
+    main #container #profile #profile_settings #profile_buttons input[type="button"] {
+        width: 50%;
+        font-size: 13px;
+    }
+
+    /* Ranking */
+    main #container #ranking_page {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        gap: 15px;
+    }
+
+    main #container #ranking_page #ranking_big {
+        width: 100%;
+        height: 400px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user img {
+        width: 42px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user .position p {
+        font-size: 20px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user .pname p,
+    main #container #ranking_page #ranking_big .ranking_user .points p {
+        font-size: 16px;
+    }
+
+    main #container #ranking_page #highlighted_user {
+        width: 100%;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_stats {
+        justify-content: center;
+    }
+
+    /* Créditos */
+    main #container #credits {
+        flex-direction: column;
+        padding: 15px;
+        gap: 20px;
+    }
+
+    main #container #credits #programming > div,
+    main #container #credits #help section > div {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    main #container #credits #help {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    main #container #credits article {
+        max-width: 188px;
+    }
+
+    /* Footer */
+    main #container #footer {
+        min-height: 45px;
+        padding: 10px;
+        text-align: center;
+    }
+}
+
+@media screen and (max-width: 480px) {
+
+    /* Header */
+    header {
+        padding: 8px;
+    }
+
+    header .logo {
+        height: 28px;
+    }
+
+    header p {
+        font-size: 22px;
+        margin-left: 8px;
+    }
+
+    /* Menú */
+    main #menu #menu_options input[type="button"] {
+        font-size: 10px;
+        padding: 12px 1px;
+    }
+
+    main #menu #menu_login {
+        padding: 10px 5px;
+    }
+
+    main #menu #menu_login p {
+        font-size: 15px;
+    }
+
+    main #menu #menu_login input[type="text"],
+    main #menu #menu_login input[type="password"] {
+        width: 95%;
+        height: 30px;
+        font-size: 15px;
+    }
+
+    main #menu #menu_login input[type="button"] {
+        font-size: 14px;
+        padding: 7px;
+    }
+
+    /* Juego */
+    main #container #content #app {
+        min-height: 250px;
+        padding: 10px 0;
+    }
+
+    main #container #content #ranking_small {
+        height: 180px;
+        margin: 8px;
+    }
+
+    /* Perfil */
+    main #container #profile {
+        padding: 8px;
+    }
+
+    main #container #profile #profile_card {
+        padding: 10px;
+    }
+
+    main #container #profile #profile_card #profile_info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_picture {
+        width: 90px;
+        height: 90px;
+        margin: 0 0 10px 0;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about div {
+        justify-content: center;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_name {
+        font-size: 28px;
+    }
+
+    main #container #profile #profile_card #profile_info #profile_about #profile_points,
+    main #container #profile #profile_card #profile_info #profile_about #profile_rank {
+        font-size: 18px;
+        margin-left: 5px;
+    }
+
+    main #container #profile #profile_card #profile_stats > p {
+        font-size: 17px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals,
+    main #container #profile #profile_card #profile_stats #profile_achievements {
+        gap: 5px;
+        padding: 8px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals img,
+    main #container #profile #profile_card #profile_stats #profile_achievements img {
+        width: 45px;
+    }
+
+    /* Ranking */
+    main #container #ranking_page {
+        padding: 8px;
+    }
+
+    main #container #ranking_page #ranking_big {
+        height: 350px;
+    }
+
+    main #container #ranking_page #ranking_big #ranking_info {
+        font-size: 15px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user {
+        padding: 6px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user img {
+        width: 30px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user .position p {
+        font-size: 15px;
+    }
+
+    main #container #ranking_page #ranking_big .ranking_user .pname p,
+    main #container #ranking_page #ranking_big .ranking_user .points p {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_info img {
+        width: 90px;
+        height: 90px;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_stats {
+        gap: 8px;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_stats #hl_medals,
+    main #container #ranking_page #highlighted_user #hl_stats #hl_achievements {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    main #container #ranking_page #highlighted_user #hl_stats img {
+        width: 40px;
+    }
+
+    /* Créditos */
+    main #container #credits {
+        padding: 10px;
+    }
+
+    main #container #credits #programming > div,
+    main #container #credits #help section > div {
+        gap: 10px;
+    }
+
+    main #container #credits article {
+        width: 150px;
+        height: 190px;
+    }
+
+    main #container #credits article .card_front .member_picture {
+        max-width: 150px;
+    }
+
+    main #container #credits article .card_back ul {
+        font-size: 10px;
+    }
+
+    main #container #credits h1 {
+        font-size: 22px;
+    }
+
+    /* Footer */
+    main #container #footer {
+        font-size: 13px;
+    }
+}
+
+@media screen and (max-width: 350px) {
+
+    header p {
+        font-size: 18px;
+    }
+
+    main #menu #menu_options input[type="button"] {
+        font-size: 9px;
+    }
+
+    main #container #profile #profile_card #profile_stats #profile_medals img,
+    main #container #profile #profile_card #profile_stats #profile_achievements img {
+        width: 35px;
+    }
+
+    main #container #credits article {
+        width: 135px;
+        height: 175px;
+    }
 }

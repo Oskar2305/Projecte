@@ -87,7 +87,7 @@ function buildRanking(usersList, ranking) {
     }
 }
 
-export const errorMessages = {
+const errorMessages = {
     already_exists: "Aquest compte ja existeix",
     incorrect_password: "La contrasenya no es correcta",
     unexistent_user: "Aquest usuari no existeix",
