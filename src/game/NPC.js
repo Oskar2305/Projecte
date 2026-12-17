@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
+import { refreshRanking, getSendUser } from '../../script';
+import { updatePoints, createMissionStatus, getMissionCompleted } from '../../databaseConnection';
 
 export class NPC extends Phaser.Physics.Arcade.Sprite {
-    constructor(scene, x, y, texture, lines = [], alternativeLine = [], completedLines = [], tileSize = 32, title, desc) {
+    constructor(scene, x, y, texture, lines = [], alternativeLine = [], completedLines = [], tileSize = 32, title, desc, nombreMissio) {
         super(scene, x, y, texture);
 
         scene.add.existing(this);
@@ -34,6 +36,12 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
 
         this.title = title;
         this.desc = desc;
+        this.nombreMissio = nombreMissio;
+        if (!getMissionCompleted(getSendUser(), this.nombreMissio)) {
+            this.pointsGiven = false;
+        } else {
+            this.pointsGiven = true;
+        }
 
         this.actionKey = scene.input.keyboard.addKey(
             Phaser.Input.Keyboard.KeyCodes.SPACE
@@ -92,6 +100,7 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    //Solucionar error changeMission
     advanceDialogue() {
         const first = !this.chatting;
         this.lineIndex = first ? 0 : this.lineIndex + 1;
@@ -110,6 +119,11 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
             this.scene.events.emit('ui:hide-dialogue');
 
             if (this.questCompleted) {
+                if (!this.pointsGiven) {
+                    updatePoints(getSendUser(), 100);
+                    refreshRanking();
+                    this.pointsGiven = true;
+                }
                 this.scene.events.emit('ui:hide-quest');
                 this.scene.enMissio = false;
             } else if (!this.hasTalked && !this.scene.enMissio) {
@@ -119,8 +133,8 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
                 });
                 this.scene.enMissio = true;
                 this.hasTalked = true;
+                createMissionStatus(getSendUser(), this.nombreMissio);
             }
-
             return;
         }
 

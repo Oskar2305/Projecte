@@ -104,3 +104,138 @@ export async function getUserAchievements(idCompte) {
 
     return (data || []).map(row => Number(row.idLogros));
 }
+
+export async function saveCompletedQuest(nomCompte, nombreMissio) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { error: errorInsert } = await supabase
+        .from('CompteMissions')
+        .update(
+            {
+                isCompleted: true,
+                isCurrently: false,
+            }
+        )
+        .eq('idCompte', idCompte)
+        .eq('idMissio', nombreMissio);
+
+    if (errorInsert) {
+        console.error('Error guardant les dades:', errorInsert);
+        return [];
+    }
+}
+
+export async function getMissionCompletedList(nomCompte) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { data: completed, error: err } = await supabase
+        .from('CompteMissions')
+        .select('idMissio')
+        .eq('idCompte', idCompte)
+        .eq('isCompleted', true);
+
+    if (!completed) return [];
+    return completed.map(item => item.idMissio);
+}
+
+export async function getMissionCompleted(nomCompte, nombreMissio) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { data: completed, error: err } = await supabase
+        .from('CompteMissions')
+        .select('isCompleted')
+        .eq('idCompte', idCompte)
+        .eq('idMissio', nombreMissio)
+        .maybeSingle();
+
+    if (err) {
+        console.error('Error al obtener isCurrently:', err);
+        return false;
+    }
+
+    return completed?.isCompleted ?? false;
+}
+
+export async function getMissionCurrently(nomCompte, nombreMissio) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { data: currently, error: err } = await supabase
+        .from('CompteMissions')
+        .select('isCurrently')
+        .eq('idCompte', idCompte)
+        .eq('idMissio', nombreMissio)
+        .maybeSingle();
+
+    if (err) {
+        console.error('Error al obtener isCurrently:', err);
+        return false;
+    }
+
+    return currently?.isCurrently ?? false;
+}
+
+export async function updatePoints(nomCompte, punts) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { data, error: errP } = await supabase
+        .from('Compte')
+        .select('punts')
+        .eq('idCompte', idCompte)
+        .single();
+
+    if (errP) {
+        console.error('Error amb llegir punts:', errP);
+        return [];
+    }
+
+    console.log(data.punts)
+    const nousPunts = (data.punts || 0) + punts;
+    console.log(nousPunts);
+
+    const { error: updErr } = await supabase
+        .from('Compte')
+        .update({ punts: nousPunts })
+        .eq('idCompte', idCompte);
+
+    if (updErr) {
+        console.error('Error amb update:', updErr);
+        return [];
+    }
+}
+
+export async function createMissionStatus(nomCompte, nombreMissio) {
+    const idCompte = await getCompteId(nomCompte);
+
+    const { error: updErr } = await supabase
+        .from('CompteMissions')
+        .insert([
+            {
+                idMissio: nombreMissio,
+                isCompleted: false,
+                idCompte: idCompte,
+                isCurrently: true
+            }
+        ]);
+
+    if (updErr) {
+        console.error('Error amb update:', updErr);
+        return [];
+    }
+}
+
+async function getCompteId(nomCompte) {
+    if (!nomCompte) return null;
+
+    const { data, error } = await supabase
+        .from('Compte')
+        .select('idCompte')
+        .eq('nomCompte', nomCompte)
+        .single();
+
+    if (error) {
+        console.error('Error carregant els assoliments:', error);
+        return [];
+    }
+
+    return data.idCompte;
+}

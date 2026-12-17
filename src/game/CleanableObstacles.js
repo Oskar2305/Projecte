@@ -1,8 +1,10 @@
 import * as Phaser from 'phaser';
-import { NPC } from './NPC.js';
+import { getMissionCurrently } from '../../databaseConnection';
+import { getSendUser } from '../../script';
+
 
 export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
-    constructor(scene, x, y, texture, requiredNPC = null, tileSize = 32) {
+    constructor(scene, x, y, texture, requiredNPC = null, missionNumber, tileSize = 32) {
         super(scene, x, y, texture);
         this.requiredNPC = requiredNPC;
 
@@ -11,6 +13,7 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
 
         this.body.setImmovable(true);
         this.interactionRadius = 50;
+        this.missionNumber = missionNumber;
 
         const scale = tileSize / this.width;
         this.setScale(scale);
@@ -27,7 +30,7 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
         this.isCleaned = false;
     }
 
-    update(player) {
+    async update(player) {
         if (!this.active || this.isDestroyed) return;
         if (this.requiredNpc && !this.requiredNpc.hasTalked) return;
         const near = Phaser.Math.Distance.Between(
@@ -36,7 +39,11 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
         ) < this.interactionRadius;
 
         if (near && Phaser.Input.Keyboard.JustDown(this.actionKey)) {
-            this.destroyObstacle();
+            if (this.name == "trash" && await getMissionCurrently(getSendUser(), this.missionNumber)) {
+                this.destroyObstacle();
+            } else if (this.name == "hammer" && await getMissionCurrently(getSendUser(), this.missionNumber)) {
+                this.destroyObstacle();
+            }
         }
     }
 

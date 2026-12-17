@@ -1,4 +1,5 @@
 import { Scene } from 'phaser';
+import * as script from '../../../script.js';
 
 export class MainMenu extends Scene {
     constructor() {
@@ -14,12 +15,16 @@ export class MainMenu extends Scene {
             align: 'center'
         }).setOrigin(0.5);
 
+        this.input.on('pointerdown', () => {
+            if (script.isLogged) {
+                this.scene.start('Lobby');
+            } else {
+                alert("Inicia sessió abans de poder jugar.");
+            }
+        });
     }
 
     update() {
-        this.input.once('pointerdown', () => {
-            this.scene.start('Lobby');
-        });
 
     }
 }

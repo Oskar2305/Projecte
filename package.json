@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
+    "js-sha256": "^1.1.0",
     "phaser": "^4.2.1"
   }
 }

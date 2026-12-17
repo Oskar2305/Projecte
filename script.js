@@ -6,12 +6,32 @@ import {
     getUserAchievements
 } from "./databaseConnection.js";
 
+import { sha256 } from 'js-sha256';
+
 const RANKING_SMALL = document.getElementById("ranking_small");
 const RANKING_BIG = document.getElementById("ranking_big");
 
-let users = await readUsers();
+let sendUser = '';
+let users = [];
 let currentUser = null;
 let currentUserPicture = null;
+export let isLogged = false;
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+} else {
+    initApp();
+}
+
+async function initApp() {
+    try {
+        users = await readUsers();
+        buildRanking(users, RANKING_SMALL);
+        buildRanking(users, RANKING_BIG);
+    } catch (error) {
+        console.error("Error cargando usuarios:", error);
+    }
+}
 
 function renderAchievementsInContainer(container, unlockedIds) {
     if (!container) return;
@@ -67,19 +87,15 @@ function buildRanking(usersList, ranking) {
     }
 }
 
-const errorMessages = {
+export const errorMessages = {
     already_exists: "Aquest compte ja existeix",
     incorrect_password: "La contrasenya no es correcta",
     unexistent_user: "Aquest usuari no existeix",
     empty_inputs: "Els camps están buits"
 };
 
-async function hashPassword(password) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+function hashPassword(password) {
+    return sha256(password);
 }
 
 async function createAccount(username, pass) {
@@ -89,7 +105,7 @@ async function createAccount(username, pass) {
         MESSAGE.textContent = errorMessages.already_exists;
         MESSAGE.style.display = "block";
     } else {
-        const passHash = await hashPassword(pass);
+        const passHash = hashPassword(pass);
         const saved = await saveUser(username, passHash);
         if (!saved) return;
 
@@ -175,6 +191,8 @@ document.getElementById("btn_logout").addEventListener("click", () => {
     if (users.length > 0) {
         fillRankingUser(users[0]);
     }
+
+    window.location.reload()
 });
 
 function changeProfileState(state) {
@@ -196,6 +214,8 @@ async function fillUserData(user) {
     document.getElementById("session_name").textContent = user.pname;
     document.getElementById("session_points").textContent = `${user.points} pts`;
 
+    sendUser = user.pname;
+
     document.getElementById("profile_picture").src = `public/assets/profile_pictures/${user.picture}`;
     document.getElementById("profile_name").textContent = user.pname;
     document.getElementById("profile_points").textContent = `${user.points} pts`;
@@ -215,8 +235,13 @@ async function fillUserData(user) {
         PROFILE_RANK.classList.add("third");
     }
 
+    isLogged = true;
     const unlockedIds = await getUserAchievements(user.iduser);
     renderAchievementsInContainer(document.getElementById("profile_achievements"), unlockedIds);
+}
+
+export function getSendUser() {
+    return sendUser;
 }
 
 async function fillRankingUser(user) {
@@ -271,22 +296,25 @@ async function callLogin() {
 
 LOGIN_BUTTON.addEventListener("click", callLogin);
 
-async function refreshRanking() {
-    users = await readUsers();
-    buildRanking(users, RANKING_SMALL);
-    buildRanking(users, RANKING_BIG);
+export async function refreshRanking() {
+    setTimeout(async () => {
+        users = await readUsers();
+        buildRanking(users, RANKING_SMALL);
+        buildRanking(users, RANKING_BIG);
 
-    if (currentUser) {
-        const updatedMe = users.find(u => u.pname === currentUser.pname);
-        if (updatedMe) currentUser = updatedMe;
+        if (currentUser) {
+            const updatedMe = users.find(u => u.pname === currentUser.pname);
+            if (updatedMe) currentUser = updatedMe;
 
-        await fillUserData(currentUser);
-        await fillRankingUser(currentUser);
-    } else if (users.length > 0) {
-        await fillRankingUser(users[0]);
-    }
+            await fillUserData(currentUser);
+            await fillRankingUser(currentUser);
+        } else if (users.length > 0) {
+            await fillRankingUser(users[0]);
+        }
 
-    console.log("Updated ranking");
+        console.log("Updated ranking");
+    }, 500);
+
 }
 
 setInterval(refreshRanking, 5 * 60 * 1000);

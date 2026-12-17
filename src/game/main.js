@@ -12,7 +12,7 @@ import { UIScene } from './scenes/UIScene.js';
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
 
-const config = {
+export const config = {
     type: AUTO,
     width: 1024,
     height: 768,
@@ -41,10 +41,15 @@ const config = {
     ]
 };
 
+export let game = null;
+
 const StartGame = (divParent) => {
 
-    return new Game({ ...config, divParent });
+    game = new Game({ ...config, divParent });
+    return game;
 
 }
+
+
 
 export default StartGame;

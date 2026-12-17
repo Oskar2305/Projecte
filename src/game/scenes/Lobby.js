@@ -6,6 +6,8 @@ import { ControlsManager } from '../managers/ControlsManager.js';
 import windowManager from '../managers/windowManager.js';
 import { NPC } from '../NPC.js';
 import { CleanableObstacle } from '../CleanableObstacles.js';
+import { saveCompletedQuest, getMissionCompletedList } from '../../../databaseConnection.js';
+import { getSendUser } from '../../../script.js';
 
 export class Lobby extends Phaser.Scene {
     constructor() {
@@ -35,7 +37,7 @@ export class Lobby extends Phaser.Scene {
         Character.preload(this);
     }
 
-    create() {
+    async create() {
         // Pausa con ESC
         this.input.keyboard.on('keydown-ESC', () => {
             this.openPauseMenu();
@@ -169,17 +171,17 @@ export class Lobby extends Phaser.Scene {
         this.enMissio = false;
         this.hammerFound = false;
 
-        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, npcBoscCompletat, TILE_SIZE * 3, "Missió 1", `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`);
-        this.npcBS = new NPC(this, 520, 400, ASSET_KEYS.NPCSprite, npcBlacksmithNormal, npcBlacksmithOneTalk, npcBlacksmithCompletat, TILE_SIZE * 3, "Missió 2", 'Troba el martell.');
+        this.npc = new NPC(this, 520, 300, ASSET_KEYS.NPCSprite, npcBoscNormal, npcBoscOneTalk, npcBoscCompletat, TILE_SIZE * 3, "Missió 1", `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`, 1);
+        this.npcBS = new NPC(this, 520, 400, ASSET_KEYS.NPCSprite, npcBlacksmithNormal, npcBlacksmithOneTalk, npcBlacksmithCompletat, TILE_SIZE * 3, "Missió 2", 'Troba el martell.', 2);
         this.physics.add.collider(this.player, [this.npc, this.npcBS]);
         this.depthObjects.push(this.npc, this.npcBS);
 
         this.scene.launch('UIScene');
 
         this.cleanables = [
-            new CleanableObstacle(this, 400, 137, ASSET_KEYS.TRASH1, this.npc),
-            new CleanableObstacle(this, 615, 297, ASSET_KEYS.TRASH2, this.npc),
-            new CleanableObstacle(this, 571, 119, ASSET_KEYS.TRASH3, this.npc)
+            new CleanableObstacle(this, 400, 137, ASSET_KEYS.TRASH1, this.npc, 1).setName('trash'),
+            new CleanableObstacle(this, 615, 297, ASSET_KEYS.TRASH2, this.npc, 1).setName('trash'),
+            new CleanableObstacle(this, 571, 119, ASSET_KEYS.TRASH3, this.npc, 1).setName('trash')
         ];
 
         this.cleanables.forEach(obs => {
@@ -187,7 +189,7 @@ export class Lobby extends Phaser.Scene {
             this.depthObjects.push(obs);
         });
 
-        this.hammer = new CleanableObstacle(this, 520, 500, ASSET_KEYS.ROCK, this.npcBS).setName('hammer');
+        this.hammer = new CleanableObstacle(this, 520, 500, ASSET_KEYS.ROCK, this.npcBS, 2).setName('hammer');
         this.physics.add.collider(this.player, this.hammer);
         this.depthObjects.push(this.hammer);
 
@@ -202,6 +204,7 @@ export class Lobby extends Phaser.Scene {
                 if (this.obstaculosLimpios >= this.totalObstaculos) {
                     // 1. Avisamos al NPC de que la misión está lista
                     this.npc.completeQuest();
+                    saveCompletedQuest(getSendUser(), 1);
 
                     // 2. Actualizamos la UI a completada
                     this.events.emit('ui:update-quest', {
@@ -224,6 +227,7 @@ export class Lobby extends Phaser.Scene {
 
             if (this.hammerFound) {
                 this.npcBS.completeQuest();
+                saveCompletedQuest(getSendUser(), 2);
 
                 this.events.emit('ui:update-quest', {
                     title: "Missió 2",
@@ -231,6 +235,20 @@ export class Lobby extends Phaser.Scene {
                     completed: true
                 });
                 this.hammerFound = null;
+            }
+        });
+
+        const llistaMissions = await getMissionCompletedList(getSendUser()) || [];
+
+        llistaMissions.forEach(element => {
+            if (element == 1) {
+                this.npc.completeQuest();
+                this.cleanables.forEach(element => {
+                    element.destroy();
+                });
+            } else if (element == 2) {
+                this.npcBS.completeQuest();
+                this.hammer.destroy();
             }
         });
     }
@@ -262,6 +280,7 @@ export class Lobby extends Phaser.Scene {
             previousScene: this.scene.key
         });
     }
+
 }
 
 // Ordenación de profundidad
