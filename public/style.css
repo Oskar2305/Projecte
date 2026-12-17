@@ -183,10 +183,13 @@ main {
 
                 #game_container {
                     width: 90%;
+                        height: 600px; /* o aspect-ratio: 4 / 3; */
 
                     canvas {
                         border: 1.8px solid black;
-                    }
+    }
+}
+
                 }
             }
 
