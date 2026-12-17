@@ -584,12 +584,8 @@ main {
                     img {
                         width: 120px;
                         height: 120px;
-<<<<<<< HEAD
-                        padding: 5px;
-=======
                         border: 2px solid white;
                         margin: 10px 0px 10px 0px
->>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                     }
 
                     p {
@@ -639,13 +635,8 @@ main {
                 gap: 12px;
 
                 article {
-<<<<<<< HEAD
-                    width: 188px;
-                    height: 224px;
-=======
                     width: 350px;
                     height: 335px;
->>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                     perspective: 750px;
                     cursor: pointer;
 
@@ -688,13 +679,8 @@ main {
                         }
 
                         .member_picture {
-<<<<<<< HEAD
-                            width: 224px;
-                            margin: -18px -16px 0px -36px;
-=======
                             width: 100%;
                             margin: -10px -16px 0px -36px;
->>>>>>> cd222baafc069add21590a065b5ca5c37a70f1b0
                         }
                     }
 
@@ -750,13 +736,16 @@ main {
 
 #ranking_small,
 #ranking_big {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* Internet Explorer */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer */
 }
 
 #ranking_small::-webkit-scrollbar,
 #ranking_big::-webkit-scrollbar {
-    display: none; /* Chrome, Edge y Safari */
+    display: none;
+    /* Chrome, Edge y Safari */
 }
 
 
@@ -1094,8 +1083,8 @@ main {
         gap: 20px;
     }
 
-    main #container #credits #programming > div,
-    main #container #credits #help section > div {
+    main #container #credits #programming>div,
+    main #container #credits #help section>div {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
@@ -1206,7 +1195,7 @@ main {
         margin-left: 5px;
     }
 
-    main #container #profile #profile_card #profile_stats > p {
+    main #container #profile #profile_card #profile_stats>p {
         font-size: 17px;
     }
 
@@ -1276,8 +1265,8 @@ main {
         padding: 10px;
     }
 
-    main #container #credits #programming > div,
-    main #container #credits #help section > div {
+    main #container #credits #programming>div,
+    main #container #credits #help section>div {
         gap: 10px;
     }
 
