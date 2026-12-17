@@ -233,7 +233,7 @@ export class Lobby extends Phaser.Scene {
             'Missió 2',
             'Troba el martell.',
             ASSET_KEYS.NPC_PORTRAIT_BS,
-            null,
+            true,
             true,
             2
         );
