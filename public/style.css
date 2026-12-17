@@ -176,20 +176,18 @@ main {
             grid-template-columns: repeat(12, 1fr);
             grid-template-rows: 1fr auto;
 
-            #app {
+                        #app {
                 display: flex;
                 justify-content: center;
                 grid-area: ap;
 
                 #game_container {
                     width: 90%;
-                        height: 600px; /* o aspect-ratio: 4 / 3; */
+                    height: 600px;
 
                     canvas {
                         border: 1.8px solid black;
-    }
-}
-
+                    }
                 }
             }
 
