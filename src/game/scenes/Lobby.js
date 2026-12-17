@@ -1,13 +1,25 @@
+
 import * as Phaser from 'phaser';
-import { LOBBY_ASSETS, ASSET_KEYS, CHARACTER_ASSETS } from '../assets.js';
+
+import {
+    LOBBY_ASSETS,
+    LOBBY_SPRITES_ASSETS,
+    ASSET_KEYS,
+    CHARACTER_ASSETS,
+    NPC_PORTRAIT_ASSETS
+} from '../assets.js';
+
 import CameraManager from '../managers/CameraManager.js';
 import { Character } from '../Character.js';
-import { ControlsManager } from '../managers/ControlsManager.js'
+import { ControlsManager } from '../managers/ControlsManager.js';
+import windowManager from '../managers/windowManager.js';
+import { NPC } from '../NPC.js';
+import { CleanableObstacle } from '../CleanableObstacles.js';
 
 export class Lobby extends Phaser.Scene {
     constructor() {
         super({ key: 'Lobby' });
-        console.log("Se ha creado el lobby!");
+        console.log('Se ha creado el lobby!');
     }
 
     preload() {
@@ -18,27 +30,52 @@ export class Lobby extends Phaser.Scene {
         CHARACTER_ASSETS.forEach((asset) => {
             this.load.image(asset.assetKey, asset.path);
         });
+
+        LOBBY_SPRITES_ASSETS.forEach((asset) => {
+            this.load.spritesheet(
+                asset.assetKey,
+                asset.path,
+                {
+                    frameWidth: 32,
+                    frameHeight: 32
+                }
+            );
+        });
+
+        NPC_PORTRAIT_ASSETS.forEach((asset) => {
+            this.load.image(asset.assetKey, asset.path);
+        });
+
+        Character.preload(this);
     }
 
     create() {
+        // Pausa con ESC
+        this.input.keyboard.on('keydown-ESC', () => {
+            this.openPauseMenu();
+        });
+
+        // Pausa al hacer clic fuera del canvas
+        this.windowManager = new windowManager(this);
+
+        this.windowManager.onClickOutsideCanvas(() => {
+            this.openPauseMenu();
+        });
 
         this.obstacles = this.physics.add.staticGroup();
-        // Configurar la cámara
+        this.depthObjects = [];
+
+        // Configuración del mapa
         const TILE_SIZE = 32;
-        const mapaColumnas = 20; // Cuántas casillas de ancho quieres que tenga tu mapa
-        const mapaFilas = 20;    // Cuántas casillas de alto quieres que tenga tu mapa
+        const mapaColumnas = 20;
+        const mapaFilas = 20;
 
-        // Calculamos las dimensiones lógicas en base a los tiles
-        const widthBackground = TILE_SIZE * mapaColumnas;  // 32 * 20 = 640px
-        const heightBackground = TILE_SIZE * mapaFilas;   // 32 * 20 = 640px
+        const widthBackground = TILE_SIZE * mapaColumnas;
+        const heightBackground = TILE_SIZE * mapaFilas;
 
+        // Configuración de cámara
         this.cameraManager = new CameraManager(this);
-        //const texture = this.textures.get(ASSET_KEYS.BACKGROUND);
-        //const sourceImage = texture.getSourceImage();
-        //const widthBackground = sourceImage.width;
-        //const heightBackground = sourceImage.height;
 
-        //Adaptar lienzo al tamaño de la imagen
         this.scale.resize(widthBackground, heightBackground);
 
         this.cameraManager.setup({
@@ -52,36 +89,326 @@ export class Lobby extends Phaser.Scene {
             }
         });
 
+        // Límites del mundo
+        this.physics.world.setBounds(
+            0,
+            0,
+            widthBackground,
+            heightBackground
+        );
 
+        // Fondo
+        const fondoCesped = this.add.image(
+            0,
+            0,
+            ASSET_KEYS.BACKGROUND
+        ).setOrigin(0, 0);
 
-        this.physics.world.setBounds(0, 0, widthBackground, heightBackground);
+        fondoCesped.setDisplaySize(
+            widthBackground,
+            heightBackground
+        );
 
-        let fondoCesped = this.add.image(0, 0, ASSET_KEYS.BACKGROUND).setOrigin(0, 0);
-        fondoCesped.setDisplaySize(widthBackground, heightBackground);
+        // Controles
         this.controlsManager = new ControlsManager(this);
 
+        // Jugador
         this.player = new Character(
             this,
             widthBackground / 2,
             heightBackground / 2,
-            ASSET_KEYS.CHARACTER,
-            this.controlsManager);
-        this.player.setDisplaySize(TILE_SIZE * 0.5, TILE_SIZE * 1);
+            this.controlsManager,
+            TILE_SIZE
+        );
 
-        /** @type {Phaser.Physics.Arcade.Sprite} */ //
-        let rockObstacle = this.obstacles.create(TILE_SIZE * 5, TILE_SIZE * 3, ASSET_KEYS.ROCK)
         this.cameraManager.follow(this.player);
 
-        rockObstacle.setDisplaySize(TILE_SIZE, TILE_SIZE);
+        // Roca estática
+        const rockObstacle = this.obstacles.create(
+            TILE_SIZE * 8,
+            TILE_SIZE * 5,
+            ASSET_KEYS.ROCK
+        );
+
+        rockObstacle.setOrigin(0.5, 1);
+        rockObstacle.setDisplaySize(72, 72);
         rockObstacle.refreshBody();
+
+        rockObstacle.body.setSize(75, 40, false);
+        rockObstacle.body.setOffset(-2, 30);
 
         this.physics.add.collider(this.player, this.obstacles);
 
+        this.depthObjects.push(rockObstacle);
 
+        // Diálogos del guardabosque
+        const npcBoscNormal = [
+            'Hola noi!',
+            'Ajudam a netejar el bosc.',
+            'Moltes gràcies!'
+        ];
+
+        const npcBoscOneTalk = [
+            'Ja has netejat el bosc?',
+            'Torna quan ho hagis netejat.',
+            'Moltes gràcies!'
+        ];
+
+        const npcBoscCompletat = [
+            'Has deixat el bosc impecable!',
+            'Ets un crack, moltes gràcies!'
+        ];
+
+        // Diálogos del herrero
+        const npcBlacksmithNormal = [
+            'Hola noi!',
+            'He perdut el meu martell, em pots ajudar?',
+            'Moltes gràcies!'
+        ];
+
+        const npcBlacksmithOneTalk = [
+            'Encara no ho has trobat?',
+            'Torna quan ho hagis trobat.',
+            'Vinga, estic esperant.'
+        ];
+
+        const npcBlacksmithCompletat = [
+            'Si! Aquest és el meu martell!',
+            'Moltes gràcies, noi.',
+            'Té, aquesta és la teva recompensa.'
+        ];
+
+        // Diálogos de Juan
+        const npcJuan = [
+            'Hola, sóc el Juan',
+            'Jo abans podia córrer en llibertat...',
+            "però algú va decidir que m'havia de quedar tancat.",
+            'El meu somni és poder tornar a cavalcar lliurement algun dia...',
+            'Es a dir, brf, bruf, iii, hi'
+        ];
+
+        const npcJuanHorse = [
+            'brf, bruf',
+            'iii, hi'
+        ];
+
+        // Variables de misiones
+        this.obstaculosLimpios = 0;
+        this.totalObstaculos = 3;
+        this.primeraMissioCompletada = false;
+        this.segonaMissioCompletada = false;
+        this.enMissio = false;
+        this.hammerFound = false;
+
+        // NPC Guardabosque
+        this.npc = new NPC(
+            this,
+            507, 
+            137,
+            ASSET_KEYS.NPCSprite,
+            npcBoscNormal,
+            npcBoscOneTalk,
+            npcBoscCompletat,
+            TILE_SIZE * 3,
+            'Missió 1',
+            `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`,
+            ASSET_KEYS.NPC_PORTRAIT_BOSC
+        );
+
+        // NPC Herrero
+        this.npcBS = new NPC(
+            this,
+            535, 
+            520,
+            ASSET_KEYS.NPCSprite,
+            npcBlacksmithNormal,
+            npcBlacksmithOneTalk,
+            npcBlacksmithCompletat,
+            TILE_SIZE * 3,
+            'Missió 2',
+            'Troba el martell.',
+            ASSET_KEYS.NPC_PORTRAIT_BS,
+            null,
+            true,
+            true
+        );
+
+        // NPC Juan: imagen estática y sin misión
+        this.npcJUAN = new NPC(
+            this,
+            602,
+            72,
+            ASSET_KEYS.NPCJuan,
+            npcJuan,
+            npcJuanHorse,
+            [],
+            TILE_SIZE * 3,
+            null,
+            null,
+            ASSET_KEYS.NPC_PORTRAIT_JUAN,
+            false,
+            false
+        );
+
+        // Colisiones y profundidad de los NPC
+        this.physics.add.collider(
+            this.player,
+            [this.npc, this.npcBS, this.npcJUAN]
+        );
+
+        this.depthObjects.push(
+            this.npc,
+            this.npcBS,
+            this.npcJUAN
+        );
+
+        this.scene.launch('UIScene');
+
+        // Objetos limpiables
+        this.cleanables = [
+            new CleanableObstacle(this, 400, 137, ASSET_KEYS.TRASH1, this.npc),
+            new CleanableObstacle(this, 615, 297, ASSET_KEYS.TRASH2, this.npc),
+            new CleanableObstacle(this, 571, 119, ASSET_KEYS.TRASH3, this.npc)
+        ];
+
+        this.cleanables.forEach(obs => {
+            this.physics.add.collider(this.player, obs);
+            this.depthObjects.push(obs);
+        });
+
+        // Martillo del herrero
+        this.hammer = new CleanableObstacle(
+            this,
+            70, 57,
+            ASSET_KEYS.HAMMERQUEST,
+            this.npcBS
+        ).setName('hammer');
+
+        this.physics.add.collider(this.player, this.hammer);
+        this.depthObjects.push(this.hammer);
+
+        // Evento de destrucción de obstáculos
+        this.events.on('obstacle:destroyed', (obstacle) => {
+
+            if (!this.primeraMissioCompletada) {
+                this.depthObjects = this.depthObjects.filter(
+                    obj => obj !== obstacle
+                );
+
+                if (obstacle.name !== 'hammer') {
+                    this.obstaculosLimpios++;
+                }
+
+                if (this.obstaculosLimpios >= this.totalObstaculos) {
+                    // Avisamos al NPC de que la misión está lista
+                    this.npc.completeQuest();
+
+                    // Actualizamos la UI a completada
+                    this.events.emit('ui:update-quest', {
+                        title: 'Missió 1',
+                        desc: 'Torna a parlar amb el guardabosc.',
+                        completed: true
+                    });
+
+                    this.primeraMissioCompletada = true;
+                } else {
+                    // Actualizamos el contador de la misión
+                    this.events.emit('ui:update-quest', {
+                        desc: `Neteja el bosc (${this.obstaculosLimpios}/${this.totalObstaculos})`
+                    });
+                }
+            }
+
+            if (obstacle.name === 'hammer') {
+                this.hammerFound = true;
+            }
+
+            if (this.hammerFound) {
+                this.npcBS.completeQuest();
+
+                this.events.emit('ui:update-quest', {
+                    title: 'Missió 2',
+                    desc: 'Torna a parlar amb el ferrer legendari.',
+                    completed: true
+                });
+
+                this.hammerFound = null;
+            }
+        });
+
+        // Colisiones invisibles del mapa
+        const addGhostWall = (x, y, width, height) => {
+            const zone = this.add.zone(
+                x + width / 2,
+                y + height / 2,
+                width,
+                height
+            );
+
+            this.physics.add.existing(zone, true);
+            this.obstacles.add(zone);
+        };
+
+        addGhostWall(424, 143, 10, 20);
+        addGhostWall(390, 50, 168, 90);
+        addGhostWall(560, 100, 90, 8);
+        addGhostWall(0, 310, 265, 50);
+        addGhostWall(193, 360, 72, 82);
+        addGhostWall(193, 471, 72, 167);
+        addGhostWall(267, 612, 370, 167);
+        addGhostWall(48, 360, 67, 58);
+
+        this.physics.add.collider(this.player, this.obstacles);
     }
+
     update() {
-        this.player.update();
+        if (
+            this.npc.isChatting() ||
+            this.npcBS.isChatting() ||
+            this.npcJUAN.isChatting()
+        ) {
+            this.player.setVelocity(0, 0);
+        } else {
+            this.player.update();
+        }
+
+        this.npc.update(this.player);
+        this.npcBS.update(this.player);
+        this.npcJUAN.update(this.player);
+
+        makeDepths(this.player, this.depthObjects);
+
+        this.cleanables.forEach(obs => {
+            if (obs && obs.active) {
+                obs.update(this.player);
+            }
+        });
+
+        if (this.hammer && this.hammer.active) {
+            this.hammer.update(this.player);
+        }
     }
 
+    openPauseMenu() {
+        if (!this.scene.isActive('Lobby')) return;
+
+        this.scene.pause();
+
+        this.scene.launch('PauseMenu', {
+            previousScene: this.scene.key
+        });
+    }
 }
 
+// Ordenación de profundidad
+function makeDepths(player, objects) {
+    objects.forEach(element => {
+        const depthY = element.body
+            ? element.body.bottom
+            : element.y;
+
+        element.setDepth(depthY);
+    });
+
+    player.setDepth(player.body.bottom);
+}

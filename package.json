@@ -25,6 +25,7 @@
     "vite": "^6.3.1"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "phaser": "^4.2.1"
   }
 }
