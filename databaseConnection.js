@@ -139,6 +139,7 @@ export async function getMissionCompletedList(nomCompte) {
 }
 
 export async function getMissionCompleted(nomCompte, nombreMissio) {
+    if (!nomCompte || !nombreMissio) return false;
     const idCompte = await getCompteId(nomCompte);
 
     const { data: completed, error: err } = await supabase
@@ -149,7 +150,7 @@ export async function getMissionCompleted(nomCompte, nombreMissio) {
         .maybeSingle();
 
     if (err) {
-        console.error('Error al obtener isCurrently:', err);
+        console.error('Error al obtener missionCompleted:', err);
         return false;
     }
 

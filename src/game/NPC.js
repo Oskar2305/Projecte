@@ -1,5 +1,7 @@
-
 import * as Phaser from 'phaser';
+import { refreshRanking, getSendUser } from '../../script';
+import { updatePoints, createMissionStatus, getMissionCompleted } from '../../databaseConnection';
+
 
 export class NPC extends Phaser.Physics.Arcade.Sprite {
     constructor(
@@ -51,11 +53,13 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
         this.title = title;
         this.desc = desc;
         this.nombreMissio = nombreMissio;
-        if (!getMissionCompleted(getSendUser(), this.nombreMissio)) {
-            this.pointsGiven = false;
-        } else {
-            this.pointsGiven = true;
-        }
+        getMissionCompleted(getSendUser(), this.nombreMissio).then((completed) => {
+            if (!completed) {
+                this.pointsGiven = false;
+            } else {
+                this.pointsGiven = true;
+            }
+        });
 
         this.portraitKey = portraitKey;
         this.animated = animated;
