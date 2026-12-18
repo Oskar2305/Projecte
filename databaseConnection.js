@@ -218,10 +218,6 @@ export async function createMissionStatus(nomCompte, nombreMissio) {
             }
         ]);
 
-    if (updErr) {
-        console.error('Error amb update:', updErr);
-        return [];
-    }
 }
 
 async function getCompteId(nomCompte) {
