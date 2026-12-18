@@ -1,4 +1,3 @@
-
 import * as Phaser from 'phaser';
 
 import {
@@ -127,17 +126,17 @@ export class Lobby extends Phaser.Scene {
 
         // Roca estática
         const rockObstacle = this.obstacles.create(
-            TILE_SIZE * 8,
-            TILE_SIZE * 5,
+            631,
+            480,
             ASSET_KEYS.ROCK
         );
 
         rockObstacle.setOrigin(0.5, 1);
-        rockObstacle.setDisplaySize(72, 72);
+        rockObstacle.setDisplaySize(48, 48);
         rockObstacle.refreshBody();
 
         rockObstacle.body.setSize(75, 40, false);
-        rockObstacle.body.setOffset(-2, 30);
+        //rockObstacle.body.setOffset(-2, 30);
 
         this.physics.add.collider(this.player, this.obstacles);
 
@@ -207,7 +206,7 @@ export class Lobby extends Phaser.Scene {
             this,
             507,
             137,
-            ASSET_KEYS.NPCSprite,
+            ASSET_KEYS.NPCBosc,
             npcBoscNormal,
             npcBoscOneTalk,
             npcBoscCompletat,

@@ -176,7 +176,7 @@ main {
             grid-template-columns: repeat(12, 1fr);
             grid-template-rows: 1fr auto;
 
-                        #app {
+            #app {
                 display: flex;
                 justify-content: center;
                 grid-area: ap;
@@ -674,7 +674,7 @@ main {
                         align-items: center;
 
                         .member_name {
-                            font-size: 15px;
+                            font-size: 25px;
                             margin: 0px;
                         }
 
@@ -690,7 +690,7 @@ main {
                         text-align: left;
 
                         .back_title {
-                            font-size: 14px;
+                            font-size: 25px;
                             margin: 0px 0px 8px 0px;
                             text-align: center;
                             border-bottom: 1px solid black;
@@ -700,7 +700,9 @@ main {
                         ul {
                             margin: 0px;
                             padding-left: 14px;
-                            font-size: 11px;
+                            font-size: 20px;
+                            list-style-type: none;
+                            text-align: center;
 
                             li {
                                 margin-bottom: 4px;

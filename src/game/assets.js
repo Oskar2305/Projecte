@@ -4,6 +4,7 @@ export const ASSET_KEYS = {
     BTN_FLECHA: 'BTN_FLECHA_KEY',
     ROCK: 'ROCK_OBSTACLE_PLACEHOLDER',
     NPCSprite: 'NPC_SPRITE',
+    NPCBosc: 'NPC_BOSC',
     NPCJuan: 'NPC_JUAN',
     TRASH1: 'TRASH_SPRITE_1',
     TRASH2: 'TRASH_SPRITE_2',
@@ -43,7 +44,11 @@ export const LOBBY_ASSETS = [
     {
         assetKey: ASSET_KEYS.HAMMERQUEST,
         path: '/assets/hammerQuest.png'
-    }
+    },
+    {
+        assetKey: ASSET_KEYS.NPCBosc,
+        path: '/assets/Old_man.png'
+    },
 ];
 
 export const LOBBY_SPRITES_ASSETS = [
