@@ -464,6 +464,36 @@ export class Lobby extends Phaser.Scene {
         addGhostWall(193, 471, 72, 167);
         addGhostWall(267, 612, 370, 167);
         addGhostWall(48, 360, 67, 58);
+        addGhostWall(32, 396, 10, 10);
+        addGhostWall(0, 315, 26, 330);
+        addGhostWall(0, 635, 200, 5);
+        addGhostWall(632, 290, 5, 310);
+        addGhostWall(615, 110, 15, 180);
+        addGhostWall(538, 126, 11, 20);
+        addGhostWall(363, 133, 10, 20);
+        addGhostWall(370, 120, 30, 20);
+        addGhostWall(340, 120, 20, 30);
+        addGhostWall(300, 120, 16, 30);
+        addGhostWall(284, 105, 16, 30);
+        addGhostWall(284, 105, 80, 13);
+        addGhostWall(253, 105, 19, 33);
+        addGhostWall(223, 102, 19, 33);
+        addGhostWall(191, 105, 19, 33);
+        addGhostWall(178, 100, 15, 33);
+        addGhostWall(170, 87, 15, 33);
+        addGhostWall(164, 73, 15, 33);
+        addGhostWall(156, 64, 15, 33);
+        addGhostWall(144, 0, 15, 78);
+        addGhostWall(70, 58, 15, 10);
+        addGhostWall(0, 0, 150, 10);
+        addGhostWall(0, 0, 45, 200);
+        addGhostWall(0, 200, 120, 110);
+        addGhostWall(100, 200, 50, 60);
+        addGhostWall(110, 170, 30, 70);
+        addGhostWall(90, 195, 11, 30);
+        addGhostWall(50, 170, 11, 30);
+        addGhostWall(45, 138, 11, 32);
+        addGhostWall(123, 230, 10, 60);
 
         this.physics.add.collider(this.player, this.obstacles);
     }
