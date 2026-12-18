@@ -16,6 +16,8 @@ export class MainMenu extends Scene {
         }).setOrigin(0.5);
 
         this.input.on('pointerdown', () => {
+            if (!pointer.leftButtonDown()) return;
+
             if (script.isLogged) {
                 this.scene.start('Lobby');
             } else {

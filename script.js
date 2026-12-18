@@ -133,7 +133,7 @@ function callCreateAccount() {
         MESSAGE.textContent = errorMessages.empty_inputs;
         MESSAGE.style.display = "block";
         return;
-    } else if (user.length > 12) {
+    } else if (user.trim().length > 12) {
         MESSAGE.textContent = errorMessages.long_user;
         MESSAGE.style.display = "block";
         return;
