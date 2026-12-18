@@ -16,6 +16,13 @@ export class WindowManager {
 
         document.addEventListener('pointerdown', handler);
 
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Tab') {
+                handler(event);
+            }
+        });
+
+
         // Limpiamos el evento cuando la escena se detenga
         this.scene.events.once('shutdown', () => {
             document.removeEventListener('pointerdown', handler);
