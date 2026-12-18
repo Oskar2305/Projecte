@@ -28,10 +28,12 @@ async function initApp() {
         users = await readUsers();
         buildRanking(users, RANKING_SMALL);
         buildRanking(users, RANKING_BIG);
+        await restoreSession();
     } catch (error) {
         console.error("Error cargando usuarios:", error);
     }
 }
+
 
 function renderAchievementsInContainer(container, unlockedIds) {
     if (!container) return;
@@ -91,7 +93,8 @@ const errorMessages = {
     already_exists: "Aquest compte ja existeix",
     incorrect_password: "La contrasenya no es correcta",
     unexistent_user: "Aquest usuari no existeix",
-    empty_inputs: "Els camps están buits"
+    empty_inputs: "Els camps están buits",
+    long_user: "Nom d'usuari molt llarg 12 càracters màxim."
 };
 
 function hashPassword(password) {
@@ -130,6 +133,10 @@ function callCreateAccount() {
         MESSAGE.textContent = errorMessages.empty_inputs;
         MESSAGE.style.display = "block";
         return;
+    } else if (user.trim().length > 12) {
+        MESSAGE.textContent = errorMessages.long_user;
+        MESSAGE.style.display = "block";
+        return;
     }
 
     createAccount(user, pass);
@@ -139,9 +146,6 @@ const SINGIN_BUTTON = document.getElementById('btn_signin');
 const LOGIN_BUTTON = document.getElementById('btn_login');
 
 SINGIN_BUTTON.addEventListener("click", callCreateAccount);
-
-buildRanking(users, RANKING_SMALL);
-buildRanking(users, RANKING_BIG);
 
 const menuPanels = {
     btn_inici: 'content',
@@ -184,6 +188,7 @@ function showLoginScreen(screenId) {
 document.getElementById("btn_logout").addEventListener("click", () => {
     currentUser = null;
     currentUserPicture = null;
+    localStorage.removeItem("hopequest_user");
     changeProfileState("lock");
     showLoginScreen("login_screen");
     showPanel("btn_inici");
@@ -285,6 +290,7 @@ async function callLogin() {
     }
 
     currentUser = user;
+    localStorage.setItem("hopequest_user", user.iduser);
     changeProfileState("unlock");
     await fillUserData(user);
     await fillRankingUser(user);
@@ -295,6 +301,20 @@ async function callLogin() {
 }
 
 LOGIN_BUTTON.addEventListener("click", callLogin);
+
+const USER_INPUT = document.getElementById("inp_user");
+const PASS_INPUT = document.getElementById("inp_passwd");
+
+function handleLoginEnter(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        callLogin();
+    }
+}
+
+USER_INPUT.addEventListener("keydown", handleLoginEnter);
+PASS_INPUT.addEventListener("keydown", handleLoginEnter);
+
 
 export async function refreshRanking() {
     setTimeout(async () => {
@@ -398,3 +418,21 @@ rankingUsers.addEventListener('click', async (event) => {
         await fillRankingUser(user);
     }
 });
+
+
+async function restoreSession() {
+    const savedUsername = localStorage.getItem("hopequest_user");
+    if (!savedUsername) return;
+
+    const user = users.find(u => String(u.iduser) === savedUsername);
+    if (!user) {
+        localStorage.removeItem("hopequest_user");
+        return;
+    }
+
+    currentUser = user;
+    changeProfileState("unlock");
+    await fillUserData(user);
+    await fillRankingUser(user);
+    showLoginScreen("session_screen");
+}

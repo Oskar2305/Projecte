@@ -4,7 +4,6 @@ import {
     LOBBY_ASSETS,
     LOBBY_SPRITES_ASSETS,
     ASSET_KEYS,
-    CHARACTER_ASSETS,
     NPC_PORTRAIT_ASSETS
 } from '../assets.js';
 
@@ -25,10 +24,6 @@ export class Lobby extends Phaser.Scene {
 
     preload() {
         LOBBY_ASSETS.forEach((asset) => {
-            this.load.image(asset.assetKey, asset.path);
-        });
-
-        CHARACTER_ASSETS.forEach((asset) => {
             this.load.image(asset.assetKey, asset.path);
         });
 

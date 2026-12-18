@@ -50,6 +50,7 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
     }
 
     destroyObstacle() {
+        if (this.isDestroyed || !this.scene) return;
         this.isDestroyed = true;
 
         this.scene.events.emit('obstacle:destroyed', this);

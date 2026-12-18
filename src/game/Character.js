@@ -1,4 +1,4 @@
-import { CHARACTER_ASSETS, ASSET_KEYS } from './assets';
+import { ASSET_KEYS } from './assets';
 import * as Phaser from 'phaser';
 
 export class Character extends Phaser.Physics.Arcade.Sprite {

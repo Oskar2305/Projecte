@@ -1,6 +1,5 @@
 export const ASSET_KEYS = {
     BACKGROUND: 'BACKGROUND_KEY',
-    CHARACTER: 'CHARACTER_KEY',
     BTN_FLECHA: 'BTN_FLECHA_KEY',
     ROCK: 'ROCK_OBSTACLE_PLACEHOLDER',
     NPCSprite: 'NPC_SPRITE',
@@ -72,13 +71,6 @@ export const LOBBY_SPRITES_ASSETS = [
         path: '/assets/juan.png'
     },
 ]
-
-export const CHARACTER_ASSETS = [
-    {
-        assetKey: ASSET_KEYS.CHARACTER,
-        path: '/assets/KrisPlaceholder.webp',
-    },
-];
 
 // Retratos de los NPC
 export const NPC_PORTRAIT_ASSETS = [
