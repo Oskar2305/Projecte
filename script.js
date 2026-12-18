@@ -93,7 +93,8 @@ const errorMessages = {
     already_exists: "Aquest compte ja existeix",
     incorrect_password: "La contrasenya no es correcta",
     unexistent_user: "Aquest usuari no existeix",
-    empty_inputs: "Els camps están buits"
+    empty_inputs: "Els camps están buits",
+    long_user: "Nom d'usuari molt llarg 12 càracters màxim."
 };
 
 function hashPassword(password) {
@@ -130,6 +131,10 @@ function callCreateAccount() {
 
     if (user.trim() === "" || pass.trim() === "") {
         MESSAGE.textContent = errorMessages.empty_inputs;
+        MESSAGE.style.display = "block";
+        return;
+    } else if (user.length > 12) {
+        MESSAGE.textContent = errorMessages.long_user;
         MESSAGE.style.display = "block";
         return;
     }
