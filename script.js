@@ -297,6 +297,20 @@ async function callLogin() {
 
 LOGIN_BUTTON.addEventListener("click", callLogin);
 
+const USER_INPUT = document.getElementById("inp_user");
+const PASS_INPUT = document.getElementById("inp_passwd");
+
+function handleLoginEnter(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        callLogin();
+    }
+}
+
+USER_INPUT.addEventListener("keydown", handleLoginEnter);
+PASS_INPUT.addEventListener("keydown", handleLoginEnter);
+
+
 export async function refreshRanking() {
     setTimeout(async () => {
         users = await readUsers();
