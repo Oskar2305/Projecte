@@ -193,11 +193,33 @@ export class Lobby extends Phaser.Scene {
             'iii, hi'
         ];
 
+        // Diálogos de florista
+        const npcFloristaNormal = [
+            'Hola, noi.',
+            'Pots treure les males plantes? Estic ocupada amb això...',
+            'Que què estic fent dius? Pues...',
+            'Estic molt ocupada.'
+        ]
+
+        const npcFloristaOneTalk = [
+            '. . .',
+            '(Està ocupada, és millor no molestar-la.)'
+        ]
+
+        const npcFloristaCompletad = [
+            'Moltes gràcies noi!',
+            'Les meves plantes ja poden creixer sense problemes!',
+            "Ara puc seguir cuinan, ja et pots anar."
+        ]
+
         // Variables de misiones
         this.obstaculosLimpios = 0;
         this.totalObstaculos = 3;
+        this.herbesTretes = 0;
+        this.totalHerbes = 5;
         this.primeraMissioCompletada = false;
         this.segonaMissioCompletada = false;
+        this.terceraMissioCompletada = false;
         this.enMissio = false;
         this.hammerFound = false;
 
@@ -255,16 +277,34 @@ export class Lobby extends Phaser.Scene {
             null
         );
 
+        this.npcFlorista = new NPC(
+            this,
+            150,
+            390,
+            ASSET_KEYS.NPCFlorista,
+            npcFloristaNormal,
+            npcFloristaOneTalk,
+            npcFloristaCompletad,
+            TILE_SIZE * 3,
+            'Missió 3',
+            `Regar les plantes (${this.herbesTretes}/${this.totalHerbes})`,
+            ASSET_KEYS.NPC_PORTRAIT_FL,
+            false,
+            true,
+            3
+        );
+
         // Colisiones y profundidad de los NPC
         this.physics.add.collider(
             this.player,
-            [this.npc, this.npcBS, this.npcJUAN]
+            [this.npc, this.npcBS, this.npcJUAN, this.npcFlorista]
         );
 
         this.depthObjects.push(
             this.npc,
             this.npcBS,
-            this.npcJUAN
+            this.npcJUAN,
+            this.npcFlorista
         );
 
         this.scene.launch('UIScene');
@@ -293,15 +333,29 @@ export class Lobby extends Phaser.Scene {
         this.physics.add.collider(this.player, this.hammer);
         this.depthObjects.push(this.hammer);
 
+        //Herbes
+        this.removeable = [
+            new CleanableObstacle(this, 143, 503, ASSET_KEYS.GRASS, this.npcFlorista, 3).setName('herba'),
+            new CleanableObstacle(this, 53, 503, ASSET_KEYS.GRASS, this.npcFlorista, 3).setName('herba'),
+            new CleanableObstacle(this, 53, 567, ASSET_KEYS.GRASS, this.npcFlorista, 3).setName('herba'),
+            new CleanableObstacle(this, 143, 567, ASSET_KEYS.GRASS, this.npcFlorista, 3).setName('herba'),
+            new CleanableObstacle(this, 100, 600, ASSET_KEYS.GRASS, this.npcFlorista, 3).setName('herba')
+        ]
+
+        this.removeable.forEach(obs => {
+            this.physics.add.collider(this.player, obs);
+            this.depthObjects.push(obs);
+        });
+
         // Evento de destrucción de obstáculos
         this.events.on('obstacle:destroyed', (obstacle) => {
 
-            if (!this.primeraMissioCompletada) {
+            if (obstacle.name === 'trash' && !this.primeraMissioCompletada) {
                 this.depthObjects = this.depthObjects.filter(
                     obj => obj !== obstacle
                 );
 
-                if (obstacle.name !== 'hammer') {
+                if (obstacle.name !== 'hammer' && obstacle.name !== 'herba') {
                     this.obstaculosLimpios++;
                 }
 
@@ -325,20 +379,48 @@ export class Lobby extends Phaser.Scene {
                 }
             }
 
-            if (obstacle.name === 'hammer') {
-                this.hammerFound = true;
+            if (obstacle.name === 'hammer' && !this.segonaMissioCompletada) {
+                if (obstacle.name === 'hammer') {
+                    this.hammerFound = true;
+                }
+
+                if (this.hammerFound) {
+                    this.npcBS.completeQuest();
+                    saveCompletedQuest(getSendUser(), 2);
+
+                    this.events.emit('ui:update-quest', {
+                        title: "Missió 2",
+                        desc: "Torna a parlar amb el ferrer legendari.",
+                        completed: true
+                    });
+                    this.hammerFound = null;
+                }
             }
 
-            if (this.hammerFound) {
-                this.npcBS.completeQuest();
-                saveCompletedQuest(getSendUser(), 2);
+            if (obstacle.name === 'herba' && !this.terceraMissioCompletada) {
+                this.depthObjects = this.depthObjects.filter(
+                    obj => obj !== obstacle
+                );
 
-                this.events.emit('ui:update-quest', {
-                    title: "Missió 2",
-                    desc: "Torna a parlar amb el ferrer legendari.",
-                    completed: true
-                });
-                this.hammerFound = null;
+                if (obstacle.name !== 'hammer' && obstacle.name !== 'trash') {
+                    this.herbesTretes++;
+                }
+
+                if (this.herbesTretes >= this.totalHerbes) {
+                    this.npcFlorista.completeQuest();
+                    saveCompletedQuest(getSendUser(), 3);
+
+                    this.events.emit('ui:update-quest', {
+                        title: "Missió 3",
+                        desc: "Torna a parlar amb la florista.",
+                        completed: true
+                    });
+                    this.terceraMissioCompletada = true;
+                } else {
+                    this.events.emit('ui:update-quest', {
+                        desc: `Regar les plantes (${this.herbesTretes}/${this.totalHerbes})`
+                    });
+                }
             }
         });
 
@@ -353,6 +435,11 @@ export class Lobby extends Phaser.Scene {
             } else if (element == 2) {
                 this.npcBS.completeQuest();
                 this.hammer.destroy();
+            } else if (element == 3) {
+                this.npcFlorista.completeQuest();
+                this.removeable.forEach(element => {
+                    element.destroy();
+                })
             }
         });
 
@@ -385,7 +472,8 @@ export class Lobby extends Phaser.Scene {
         if (
             this.npc.isChatting() ||
             this.npcBS.isChatting() ||
-            this.npcJUAN.isChatting()
+            this.npcJUAN.isChatting() ||
+            this.npcFlorista.isChatting()
         ) {
             this.player.setVelocity(0, 0);
         } else {
@@ -395,6 +483,7 @@ export class Lobby extends Phaser.Scene {
         this.npc.update(this.player);
         this.npcBS.update(this.player);
         this.npcJUAN.update(this.player);
+        this.npcFlorista.update(this.player);
 
         makeDepths(this.player, this.depthObjects);
 
@@ -407,6 +496,12 @@ export class Lobby extends Phaser.Scene {
         if (this.hammer && this.hammer.active) {
             this.hammer.update(this.player);
         }
+
+        this.removeable.forEach(obs => {
+            if (obs && obs.active) {
+                obs.update(this.player);
+            }
+        })
     }
 
     openPauseMenu() {

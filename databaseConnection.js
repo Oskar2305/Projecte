@@ -157,7 +157,7 @@ export async function getMissionCompleted(nomCompte, nombreMissio) {
     return completed?.isCompleted ?? false;
 }
 
-export async function getMissionCurrently(nomCompte, nombreMissio) {
+export async function getMissionCurrentlyBool(nomCompte, nombreMissio) {
     const idCompte = await getCompteId(nomCompte);
 
     const { data: currently, error: err } = await supabase

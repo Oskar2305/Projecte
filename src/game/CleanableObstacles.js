@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { getMissionCurrently } from '../../databaseConnection';
+import { getMissionCurrentlyBool } from '../../databaseConnection';
 import { getSendUser } from '../../script';
 
 
@@ -39,9 +39,11 @@ export class CleanableObstacle extends Phaser.Physics.Arcade.Sprite {
         ) < this.interactionRadius;
 
         if (near && Phaser.Input.Keyboard.JustDown(this.actionKey)) {
-            if (this.name == "trash" && await getMissionCurrently(getSendUser(), this.missionNumber)) {
+            if (this.name == "trash" && await getMissionCurrentlyBool(getSendUser(), this.missionNumber)) {
                 this.destroyObstacle();
-            } else if (this.name == "hammer" && await getMissionCurrently(getSendUser(), this.missionNumber)) {
+            } else if (this.name == "hammer" && await getMissionCurrentlyBool(getSendUser(), this.missionNumber)) {
+                this.destroyObstacle();
+            } else if (this.name == "herba" && await getMissionCurrentlyBool(getSendUser(), this.missionNumber)) {
                 this.destroyObstacle();
             }
         }

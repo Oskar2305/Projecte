@@ -6,11 +6,14 @@ export const ASSET_KEYS = {
     NPCSprite: 'NPC_SPRITE',
     NPCBosc: 'NPC_BOSC',
     NPCJuan: 'NPC_JUAN',
+    NPCFlorista: 'NPC_FLORISTA',
     TRASH1: 'TRASH_SPRITE_1',
     TRASH2: 'TRASH_SPRITE_2',
     TRASH3: 'TRASH_SPRITE_3',
+    GRASS: 'GRASS',
     NPC_PORTRAIT_BOSC: 'NPC_PORTRAIT_BOSC',
     NPC_PORTRAIT_JUAN: 'NPC_PORTRAIT_JUAN',
+    NPC_PORTRAIT_FL: 'NPC_PORTRAIT_FL',
     JUANSPRITE: 'JUANSPRITE',
     NPC_PORTRAIT_BS: 'NPC_PORTRAIT_BS',
     HAMMERQUEST: 'HAMMER_QUEST'
@@ -49,6 +52,14 @@ export const LOBBY_ASSETS = [
         assetKey: ASSET_KEYS.NPCBosc,
         path: '/assets/Old_man.png'
     },
+    {
+        assetKey: ASSET_KEYS.NPCFlorista,
+        path: '/assets/florista_idle.png'
+    },
+    {
+        assetKey: ASSET_KEYS.GRASS,
+        path: '/assets/grass.png'
+    },
 ];
 
 export const LOBBY_SPRITES_ASSETS = [
@@ -82,5 +93,9 @@ export const NPC_PORTRAIT_ASSETS = [
     {
         assetKey: ASSET_KEYS.NPC_PORTRAIT_BS,
         path: '/assets/portraits/blacksmith.png'
-    }
+    },
+    {
+        assetKey: ASSET_KEYS.NPC_PORTRAIT_FL,
+        path: '/assets/portraits/florista.png'
+    },
 ];
