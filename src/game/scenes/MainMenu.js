@@ -15,7 +15,7 @@ export class MainMenu extends Scene {
             align: 'center'
         }).setOrigin(0.5);
 
-        this.input.on('pointerdown', () => {
+        this.input.on('pointerdown', (pointer) => {
             if (!pointer.leftButtonDown()) return;
 
             if (script.isLogged) {
