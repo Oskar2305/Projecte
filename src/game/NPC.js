@@ -163,7 +163,7 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
         let currentLines = this.lines;
 
         // NPC que no ofrece misiones
-        if (!this.givesQuest) {
+        if (!this.givesQuest && this.alternativeLine) {
             currentLines = this.hasTalked
                 ? this.alternativeLine
                 : this.lines;
@@ -175,6 +175,8 @@ export class NPC extends Phaser.Physics.Arcade.Sprite {
                 currentLines = this.alternativeLine;
             } else if (this.scene.enMissio) {
                 currentLines = this.ongoingMissionLines;
+            } else {
+                currentLines = this.lines;
             }
         }
 
